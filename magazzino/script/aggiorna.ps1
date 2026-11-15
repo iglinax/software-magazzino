@@ -61,6 +61,60 @@ function Get-ServerInEsecuzione {
     Where-Object { $_.CommandLine -like '*app.server*' }
 }
 
+function Invoke-Nativo {
+  <#
+    Esegue un programma esterno.
+
+    Restituisce il codice di uscita, oppure il testo prodotto se si usa
+    -RestituisciOutput.
+
+    I programmi esterni scrivono su stderr anche quando funzionano (per
+    esempio pip avvisa che si tratta di un'installazione modificabile).
+    PowerShell trasformerebbe quelle righe in oggetti ErrorRecord che, con
+    ErrorActionPreference = 'Stop', interromperebbero lo script. Qui si
+    intercettano e si stampano come testo normale; l'unico giudizio
+    sull'esito resta il codice di uscita.
+  #>
+  param(
+    [Parameter(Mandatory)] [string]$Programma,
+    [string[]]$Argomenti = @(),
+    [string]$Cartella,
+    [switch]$NascondiOutput,
+    [switch]$RestituisciOutput
+  )
+
+  $precedente = $ErrorActionPreference
+  $ErrorActionPreference = 'SilentlyContinue'
+  try {
+    if ($Cartella) { Push-Location $Cartella }
+    $output = & $Programma @Argomenti 2>&1
+    $codice = $LASTEXITCODE
+  } finally {
+    if ($Cartella) { Pop-Location }
+    $ErrorActionPreference = $precedente
+  }
+
+  $righe = @()
+  foreach ($riga in $output) {
+    if ($riga -is [System.Management.Automation.ErrorRecord]) {
+      $righe += $riga.Exception.Message
+    } else {
+      $righe += [string]$riga
+    }
+  }
+
+  if (-not $NascondiOutput) {
+    foreach ($riga in $righe) {
+      Write-Host "  $riga"
+    }
+  }
+
+  if ($RestituisciOutput) {
+    return ($righe -join "`n").Trim()
+  }
+  return $codice
+}
+
 # --- 1. controlli preliminari ----------------------------------------------
 
 Write-Host ''
@@ -84,13 +138,13 @@ if (-not (Test-Path (Join-Path $root '.env'))) {
   Write-Host '         Copialo da .env.example e riempi NOME_AZIENDA.'
 }
 
-$internoRepo = & git -C $repo rev-parse --is-inside-work-tree 2>$null
-if ($LASTEXITCODE -ne 0 -or $internoRepo -ne 'true') {
+$internoRepo = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'rev-parse', '--is-inside-work-tree') -NascondiOutput -RestituisciOutput
+if ($internoRepo -ne 'true') {
   Write-Host 'Questa cartella non e'' un repository git.' -ForegroundColor Red
   Write-Host 'Il PC server deve essere una copia del repository GitHub.'
   exit 1
 }
-$remote = (& git -C $repo remote get-url origin 2>$null)
+$remote = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'remote', 'get-url', 'origin') -NascondiOutput -RestituisciOutput
 if (-not $remote) {
   Write-Host 'Nessun remote "origin" configurato.' -ForegroundColor Red
   Write-Host 'Il PC server deve essere una copia del repository GitHub.'
@@ -99,7 +153,7 @@ if (-not $remote) {
 
 Write-Ok "Repository: $remote"
 
-$versionePrima = (& git -C $repo rev-parse --short HEAD)
+$versionePrima = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'rev-parse', '--short', 'HEAD') -NascondiOutput -RestituisciOutput
 Write-Ok "Versione attuale: $versionePrima"
 
 # --- 2. fermare il server ---------------------------------------------------
@@ -119,38 +173,40 @@ if ($processi) {
 
 Write-Passo 'Copia di sicurezza del database'
 
-& (Join-Path $root 'script\backup.ps1')
-if ($LASTEXITCODE -ne 0) {
+try {
+  & (Join-Path $root 'script\backup.ps1')
+} catch {
   Write-Problema 'La copia di sicurezza non e'' andata a buon fine.'
+  Write-Host "         $($_.Exception.Message)"
 }
 
 # --- 4. scaricare la nuova versione ----------------------------------------
 
 Write-Passo 'Scaricamento della nuova versione'
 
-& git -C $repo fetch origin
-if ($LASTEXITCODE -ne 0) {
+if ((Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'fetch', 'origin') -NascondiOutput) -ne 0) {
   Write-Host 'Scaricamento fallito: controlla la connessione a internet.' -ForegroundColor Red
   Write-Host 'Il software attuale resta attivo e funzionante.'
   exit 1
 }
 
-$disponibile = (& git -C $repo rev-list --count "HEAD..origin/$(& git -C $repo rev-parse --abbrev-ref HEAD)")
-if ($disponibile -eq 0) {
+$ramo = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'rev-parse', '--abbrev-ref', 'HEAD') -NascondiOutput -RestituisciOutput
+$disponibile = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'rev-list', '--count', "HEAD..origin/$ramo") -NascondiOutput -RestituisciOutput
+if ($disponibile -eq '0') {
   Write-Ok 'Gia'' aggiornato: nessuna versione nuova disponibile.'
 } else {
   Write-Host "  $disponibile aggiornamento/i disponibili" -ForegroundColor Yellow
-  & git -C $repo log --oneline "HEAD..origin/$(& git -C $repo rev-parse --abbrev-ref HEAD)" | ForEach-Object {
-    Write-Host "    $_" -ForegroundColor DarkGray
+  $registro = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'log', '--oneline', "HEAD..origin/$ramo") -NascondiOutput -RestituisciOutput
+  foreach ($riga in ($registro -split "`n")) {
+    if ($riga.Trim()) { Write-Host "    $($riga.Trim())" -ForegroundColor DarkGray }
   }
 
-  & git -C $repo pull --ff-only
-  if ($LASTEXITCODE -ne 0) {
+  if ((Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'pull', '--ff-only') -NascondiOutput) -ne 0) {
     Write-Host 'Aggiornamento non riuscito (conflitto con modifiche locali).' -ForegroundColor Red
     Write-Host 'Il software attuale resta attivo. Risolvi il conflitto e rilancia.'
     exit 1
   }
-  $versioneDopo = (& git -C $repo rev-parse --short HEAD)
+  $versioneDopo = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'rev-parse', '--short', 'HEAD') -NascondiOutput -RestituisciOutput
   Write-Ok "Nuova versione: $versioneDopo"
 }
 
@@ -158,9 +214,8 @@ if ($disponibile -eq 0) {
 
 Write-Passo 'Reinstallazione delle dipendenze Python'
 
-& $venv -m pip install --quiet --upgrade pip
-& $venv -m pip install --quiet -e "$root[dev]"
-if ($LASTEXITCODE -ne 0) {
+Invoke-Nativo -Programma $venv -Argomenti @('-m', 'pip', 'install', '--quiet', '--upgrade', 'pip') -NascondiOutput | Out-Null
+if ((Invoke-Nativo -Programma $venv -Argomenti @('-m', 'pip', 'install', '--quiet', '-e', "$root[dev]") -NascondiOutput) -ne 0) {
   Write-Host 'Installazione delle dipendenze fallita.' -ForegroundColor Red
   Write-Host 'Il software attuale resta attivo.'
   exit 1
@@ -171,8 +226,7 @@ Write-Ok 'Dipendenze aggiornate.'
 
 Write-Passo 'Allineamento del database al codice nuovo'
 
-& $venv (Join-Path $root 'script\migra_schema.py')
-if ($LASTEXITCODE -ne 0) {
+if ((Invoke-Nativo -Programma $venv -Argomenti @((Join-Path $root 'script\migra_schema.py'))) -ne 0) {
   Write-Problema 'Ci sono punti da controllare a mano negli avvisi qui sopra.'
   Write-Host '         Il server verra'' avviato lo stesso: apri /diagnostica.'
 }
@@ -181,8 +235,7 @@ if ($LASTEXITCODE -ne 0) {
 
 if (-not $SenzaTest) {
   Write-Passo 'Test automatici'
-  & $venv -m pytest -q
-  if ($LASTEXITCODE -ne 0) {
+  if ((Invoke-Nativo -Programma $venv -Argomenti @('-m', 'pytest', '-q')) -ne 0) {
     Write-Host 'I test automatici NON sono passati.' -ForegroundColor Red
     Write-Host 'Il server NON viene riavviato: controlla cosa e'' successo prima.'
     Write-Host 'Per forzare l''avvio: .\script\aggiorna.ps1 -SenzaTest'
@@ -207,3 +260,5 @@ Write-Host ''
 Write-Host 'Se il server e'' stato riavviato, apri:'
 Write-Host '    https://localhost:8443/diagnostica'
 Write-Host ''
+
+exit 0
