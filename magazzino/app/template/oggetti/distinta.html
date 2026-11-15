@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titolo %}Distinta {{ oggetto.codice }} &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <p class="percorso"><a href="/oggetti">Articoli</a> / <a href="/oggetti/{{ oggetto.id }}">{{ oggetto.codice }}</a> / distinta</p>
+    <h1 class="titolo-pagina">Distinta base</h1>
+    <p class="sottotitolo">
+      {{ oggetto.descrizione }}
+      {% if oggetto.e_fantasma %}
+        &middot; <span class="etichetta etichetta-fantasma">assemblaggio fantasma</span>
+      {% else %}
+        &middot; <span class="etichetta etichetta-reale">assemblaggio reale</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="azioni-principali">
+    <a href="/oggetti/{{ oggetto.id }}/distinta/stampa" target="_blank" class="btn btn-secondario">Stampa foglio di prelievo</a>
+  </div>
+</div>
+
+{% if oggetto.e_fantasma %}
+  <div class="avviso avviso-info">
+    Questo assemblaggio non ha giacenza propria: scaricarlo scala automaticamente i componenti elencati qui sotto.
+  </div>
+{% else %}
+  <div class="avviso avviso-info">
+    Questo assemblaggio esiste fisicamente in magazzino. Scaricarlo riduce la sua giacenza;
+    i componenti si scalano solo con l'operazione di montaggio.
+  </div>
+{% endif %}
+
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Componenti</h2>
+  </div>
+  <div id="tabella-distinta"
+       hx-get="/oggetti/{{ oggetto.id }}/righe-distinta"
+       hx-trigger="refresh-distinta from:body"
+       hx-swap="innerHTML">
+    {% include "oggetti/_righe_distinta.html" %}
+  </div>
+</section>
+
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Aggiungi un componente</h2>
+  </div>
+
+  <form class="barra-ricerca"
+        hx-get="/oggetti/{{ oggetto.id }}/distinta/cerca"
+        hx-trigger="input changed delay:250ms, search"
+        hx-target="#risultati-ricerca"
+        hx-swap="innerHTML">
+    <input type="search"
+           name="q"
+           class="campo-ricerca"
+           placeholder="Cerca un ricambio o un altro assemblaggio&hellip;"
+           autocomplete="off">
+    <input type="hidden" name="quantita" value="1">
+  </form>
+
+  <div id="risultati-ricerca" class="risultati-ricerca">
+    {% include "oggetti/_risultati_ricerca.html" %}
+  </div>
+</section>
+{% endblock %}

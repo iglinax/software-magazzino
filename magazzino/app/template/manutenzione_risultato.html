@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titolo %}Manutenzione &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="avviso avviso-ok">
+  <strong>Giacenze ricostruite dal registro.</strong>
+  <div>{{ aggiornate }} articoli con giacenza non nulla su {{ totale }} totali.</div>
+</div>
+
+<a href="/" class="btn btn-primario">Torna alla dashboard</a>
+{% endblock %}

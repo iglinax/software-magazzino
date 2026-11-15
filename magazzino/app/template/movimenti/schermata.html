@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block titolo %}
+  {% if tipo.value == 'CARICO' %}Carico{% elif tipo.value == 'SCARICO' %}Scarico{% else %}Montaggio{% endif %}
+  &middot; {{ nome_app }}
+{% endblock %}
+
+{% block scripti %}
+<script src="/static/js/zxing.min.js?v={{ versione_static }}" defer></script>
+<script src="/static/js/lettore-barcode.js?v={{ versione_static }}" defer></script>
+<script src="/static/js/richiudibile.js?v={{ versione_static }}" defer></script>
+<script src="/static/js/movimenti.js?v={{ versione_static }}" defer></script>
+{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <h1 class="titolo-pagina">
+      {% if tipo.value == 'CARICO' %}Carico{% elif tipo.value == 'SCARICO' %}Scarico{% else %}Montaggio{% endif %}
+    </h1>
+    <p class="sottotitolo">
+      {% if tipo.value == 'CARICO' %}Materiale che entra in magazzino.
+      {% elif tipo.value == 'SCARICO' %}Materiale che esce. Su un assemblaggio scalano i pezzi componenti.
+      {% else %}Componi in casa: scalano i pezzi e l'assemblaggio entra a stock.
+      {% endif %}
+    </p>
+  </div>
+  <div class="azioni-principali">
+    <a href="/storico" class="btn btn-secondario">Storico</a>
+    <a href="/" class="btn btn-secondario">Dashboard</a>
+  </div>
+</div>
+
+<nav class="scelta-tipo" role="tablist">
+  <a href="/movimenti/scarico"
+     class="scelta {{ 'scelta-attiva' if tipo_pagina == 'scarico' }}"
+     role="tab" aria-selected="{{ 'true' if tipo_pagina == 'scarico' else 'false' }}">
+    Scarico
+  </a>
+  <a href="/movimenti/carico"
+     class="scelta {{ 'scelta-attiva' if tipo_pagina == 'carico' }}"
+     role="tab" aria-selected="{{ 'true' if tipo_pagina == 'carico' else 'false' }}">
+    Carico
+  </a>
+  <a href="/movimenti/montaggio"
+     class="scelta {{ 'scelta-attiva' if tipo_pagina == 'montaggio' }}"
+     role="tab" aria-selected="{{ 'true' if tipo_pagina == 'montaggio' else 'false' }}">
+    Montaggio
+  </a>
+</nav>
+
+<!--
+  Il carrello vive nel browser: la lista e' di pochi articoli e cosi' resta
+  intatta anche se la rete salta un istante. Il server riceve la lista solo
+  per calcolare l'anteprima e, alla fine, per registrare.
+-->
+<div id="area-movimento"
+     data-tipo="{{ tipo_pagina }}"
+     data-caricato="">
+
+  <section class="sezione">
+    <div class="sezione-testa">
+      <h2>Scanner</h2>
+      <span class="testo-vuoto-inline" id="stato-lettore">pronto</span>
+    </div>
+
+    <div class="riga-azioni">
+      <button type="button" id="btn-scansiona" class="btn btn-primario btn-grande">
+        Scansiona
+      </button>
+      <button type="button" id="btn-ferma-scanner" class="btn btn-secondario btn-grande" hidden>
+        Ferma
+      </button>
+      <button type="button" id="btn-ricerca" class="btn btn-secondario btn-grande">
+        Cerca a mano
+      </button>
+    </div>
+
+    <div id="area-video" class="area-video" hidden>
+      <video id="video" playsinline muted></video>
+      <div class="mirino" aria-hidden="true"></div>
+    </div>
+
+    <div id="esito-scansione" class="avviso avviso-info" hidden></div>
+  </section>
+
+  <section class="sezione">
+    <div class="sezione-testa">
+      <h2>Da registrare</h2>
+      <button type="button" id="btn-svuota" class="btn-bottone" hidden>Svuota tutto</button>
+    </div>
+
+    <div id="carrello" class="carrello"></div>
+    <p class="testo-vuoto" id="carrello-vuoto">
+      Nessun articolo. Scansiona un codice oppure usa &laquo;Cerca a mano&raquo;.
+    </p>
+  </section>
+
+  <section class="sezione">
+    <div class="sezione-testa">
+      <h2>Anteprima</h2>
+    </div>
+    <div id="anteprima" class="anteprima">
+      <p class="testo-vuoto">Conferma solo dopo aver visto cosa viene scalato.</p>
+    </div>
+  </section>
+
+  <section class="sezione" id="zona-conferma" hidden>
+    <div class="scheda">
+      <button type="button" id="btn-perche-entra" class="testa-richiudibile testa-richiudibile-linea"
+              aria-expanded="true" aria-controls="zona-perche-entra">
+        <span class="testa-richiudibile-testo">
+          {{ "Perche' entra?" if tipo_pagina == 'carico' else 'Altre informazioni' }}
+        </span>
+        <span class="freccia" aria-hidden="true"></span>
+      </button>
+
+      <div id="zona-perche-entra" class="corpo-richiudibile">
+        {% if tipo_pagina == 'carico' %}
+          <div class="campo">
+            <label for="causale">Causale</label>
+            <select id="causale" class="campo-filtro">
+              <option value="ARRIVO_MERCE">Materiale arrivato</option>
+              <option value="RITORNO_CLIENTE">Reso dal cliente</option>
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="riga-compatta">
+          <div class="campo">
+            <label for="riferimento">Riferimento</label>
+            <textarea id="riferimento" class="textarea-cresce" rows="1"
+                      placeholder="Ordine, cliente, DDT&hellip;" maxlength="255"
+                      autocomplete="off"></textarea>
+          </div>
+
+          <div class="campo">
+            <label for="note">Note</label>
+            <textarea id="note" class="textarea-cresce" rows="1" maxlength="500"
+                      autocomplete="off"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="azioni-modulo">
+        <button type="button" id="btn-conferma" class="btn btn-primario btn-grande">
+          Conferma
+        </button>
+        <button type="button" id="btn-forza" class="btn btn-pericolo btn-grande" hidden>
+          Forza e registra
+        </button>
+      </div>
+      <p class="aiuto" id="aiuto-forzatura" hidden>
+        Forzando registri il movimento anche con la giacenza negativa. Resta
+        segnalato fra i movimenti forzati finche' non lo sistemi.
+      </p>
+    </div>
+  </section>
+
+  <div id="esito-operazione"></div>
+</div>
+
+<div id="area-ricerca" class="area-ricerca" hidden>
+  <div class="area-ricerca-testa">
+    <input type="search" id="input-ricerca" class="campo-ricerca"
+           placeholder="Codice o descrizione&hellip;" autocomplete="off">
+    <button type="button" id="btn-chiudi-ricerca" class="btn btn-secondario">Chiudi</button>
+  </div>
+  <ul id="risultati-ricerca" class="lista-risultati"></ul>
+</div>
+{% endblock %}

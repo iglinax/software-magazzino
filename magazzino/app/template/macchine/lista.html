@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titolo %}Macchine &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <h1 class="titolo-pagina">Macchine</h1>
+    <p class="sottotitolo">
+      I modelli di macchina: che pezzi servono per costruirle.
+      {% if macchine %}
+        &middot; {{ macchine|length }} {% if macchine|length == 1 %}modello{% else %}modelli{% endif %}
+      {% endif %}
+    </p>
+  </div>
+  <div class="azioni-principali">
+    <a href="/report/macchine" class="btn btn-secondario">Giacenze per macchina</a>
+    <a href="/macchine/nuovo" class="btn btn-primario">Nuovo modello</a>
+  </div>
+</div>
+
+<div class="avviso avviso-info">
+  Un modello di macchina non è un articolo di magazzino: non ha giacenza e
+  non si scansiona. Serve a sapere se i pezzi ci sono prima di consegnare,
+  e a scaricarli tutti in un colpo solo.
+</div>
+
+{% if not macchine %}
+  <div class="vuoto">
+    <h2>Nessun modello di macchina</h2>
+    <p>Inizia creando il modello e aggiungendogli i pezzi che lo compongono.</p>
+  </div>
+{% else %}
+  <div class="tabella-contenitore">
+    <table class="tabella">
+      <thead>
+        <tr>
+          <th class="col-codice">Codice</th>
+          <th>Descrizione</th>
+          <th class="col-qta">Componenti</th>
+          <th class="col-azioni"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for macchina in macchine %}
+          <tr>
+            <td class="col-codice">
+              <a href="/macchine/{{ macchina.id }}" class="link-codice">{{ macchina.codice }}</a>
+            </td>
+            <td>
+              {{ macchina.descrizione }}
+              {% if not macchina.attivo %}
+                <span class="etichetta etichetta-spento">non attivo</span>
+              {% endif %}
+            </td>
+            <td class="col-qta mono">{{ macchina.componenti|length }}</td>
+            <td class="col-azioni">
+              <a href="/macchine/{{ macchina.id }}" class="btn-bottone">Apri</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

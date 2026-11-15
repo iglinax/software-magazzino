@@ -1,0 +1,65 @@
+{% if errore_distinta %}
+  <div class="avviso avviso-errore">{{ errore_distinta }}</div>
+{% endif %}
+
+{% if not macchina.componenti %}
+  <p class="testo-vuoto">
+    Nessun componente. Una macchina senza pezzi non si può costruire:
+    usa la ricerca qui sotto per aggiungere quello che la compone.
+  </p>
+{% else %}
+  <div class="tabella-contenitore">
+    <table class="tabella">
+      <thead>
+        <tr>
+          <th class="col-qta">Qta' per macchina</th>
+          <th class="col-codice">Codice</th>
+          <th>Descrizione</th>
+          <th class="col-tipo">Tipo</th>
+          <th class="col-azioni">Azioni</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for componente in macchina.componenti %}
+          <tr>
+            <td class="col-qta">
+              <form hx-post="/macchine/{{ macchina.id }}/quantita/{{ componente.id }}"
+                    hx-target="#tabella-distinta"
+                    hx-swap="innerHTML"
+                    class="riga-quantita">
+                <input type="number"
+                       name="quantita"
+                       value="{{ componente.quantita }}"
+                       min="1"
+                       max="10000"
+                       class="input-quantita mono"
+                       onchange="this.form.requestSubmit()">
+              </form>
+            </td>
+            <td class="col-codice">
+              <a href="/oggetti/{{ componente.oggetto.id }}" class="link-codice mono">{{ componente.oggetto.codice }}</a>
+            </td>
+            <td>{{ componente.oggetto.descrizione }}</td>
+            <td class="col-tipo">
+              {% if not componente.oggetto.e_assemblaggio %}
+                <span class="etichetta etichetta-parte">Ricambio</span>
+              {% elif componente.oggetto.stoccato %}
+                <span class="etichetta etichetta-reale">Ass. reale</span>
+              {% else %}
+                <span class="etichetta etichetta-fantasma">Ass. fantasma</span>
+              {% endif %}
+            </td>
+            <td class="col-azioni">
+              <form hx-post="/macchine/{{ macchina.id }}/rimuovi/{{ componente.id }}"
+                    hx-target="#tabella-distinta"
+                    hx-swap="innerHTML"
+                    hx-confirm="Togliere {{ componente.oggetto.codice }} dal modello?">
+                <button type="submit" class="btn-bottone btn-bottone-pericolo">Togli</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}

@@ -1,0 +1,23 @@
+{% macro riga(nodo, indice) %}
+  <li class="albero-nodo">
+    <div class="albero-riga" style="padding-left: {{ indice * 18 }}px">
+      <span class="albero-quantita mono">{{ nodo.quantita }} &times;</span>
+      <span class="albero-codice mono">{{ nodo.oggetto.codice }}</span>
+      <span class="albero-descrizione">{{ nodo.oggetto.descrizione }}</span>
+      {% if nodo.oggetto.e_assemblaggio %}
+        <span class="etichetta {{ 'etichetta-reale' if nodo.oggetto.stoccato else 'etichetta-fantasma' }}">
+          {{ 'reale' if nodo.oggetto.stoccato else 'fantasma' }}
+        </span>
+      {% endif %}
+    </div>
+    {% if nodo.figli %}
+      <ul class="albero-figli">
+        {% for figlio in nodo.figli %}{{ riga(figlio, indice + 1) }}{% endfor %}
+      </ul>
+    {% endif %}
+  </li>
+{% endmacro %}
+
+{% if esplosione %}
+  <ul class="albero">{{ riga(esplosione, 0) }}</ul>
+{% endif %}

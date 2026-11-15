@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block titolo %}Giacenze per macchina &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <h1 class="titolo-pagina">Giacenze per macchina</h1>
+    <p class="sottotitolo">
+      Per ogni modello, quante macchine si possono costruire con quello che
+      c'è in magazzino &middot; {{ data }}
+    </p>
+  </div>
+  <div class="azioni-principali">
+    <a href="/macchine" class="btn btn-secondario">Anagrafica macchine</a>
+  </div>
+</div>
+
+{% if not controlli %}
+  <div class="vuoto">
+    <h2>Nessun modello di macchina</h2>
+    <p>Prima crea un modello: <a href="/macchine/nuovo">nuovo modello</a>.</p>
+  </div>
+{% else %}
+  {% for macchina, controllo in controlli %}
+    <section class="sezione">
+      <div class="sezione-testa">
+        <h2>
+          <a href="/macchine/{{ macchina.id }}" class="link-codice">{{ macchina.codice }}</a>
+          <span class="etichetta etichetta-neutro">{{ macchina.descrizione }}</span>
+        </h2>
+        {% if controllo.quantita > 0 %}
+          <span class="pill pill-ok">{{ controllo.quantita }} costruibili</span>
+        {% else %}
+          <span class="pill pill-negativo">non costruibile</span>
+        {% endif %}
+      </div>
+
+      {% if controllo.mancanti %}
+        <div class="avviso avviso-errore">
+          <strong>Mancano:</strong>
+          <ul class="lista-problemi">
+            {% for riga in controllo.mancanti %}
+              <li>
+                <strong>{{ riga.oggetto.codice }}</strong>
+                <span class="dettaglio">{{ riga.oggetto.descrizione }}</span>
+                <span class="pill pill-negativo">mancano {{ riga.mancante }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <div class="tabella-contenitore">
+        <table class="tabella">
+          <thead>
+            <tr>
+              <th class="col-qta">Per macchina</th>
+              <th class="col-codice">Codice</th>
+              <th>Descrizione</th>
+              <th class="col-giacenza">In magazzino</th>
+              <th class="col-giacenza">Dopo una macchina</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for riga in controllo.righe %}
+              <tr>
+                <td class="col-qta mono">{{ riga.richiesto_per_macchina }}</td>
+                <td class="col-codice">
+                  <a href="/oggetti/{{ riga.oggetto.id }}" class="link-codice mono">{{ riga.oggetto.codice }}</a>
+                </td>
+                <td>{{ riga.oggetto.descrizione }}</td>
+                <td class="col-giacenza mono">{{ riga.disponibile }}</td>
+                <td class="col-giacenza mono {{ 'segno-negativo' if riga.mancante > 0 else 'segno-positivo' }}">
+                  {{ riga.disponibile - riga.richiesto_per_macchina }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endfor %}
+{% endif %}
+{% endblock %}

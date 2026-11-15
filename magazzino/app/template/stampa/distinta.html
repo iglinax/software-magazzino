@@ -1,0 +1,79 @@
+{% macro righe_albero(nodo, indice) %}
+  {% for figlio in nodo.figli %}
+    <tr class="riga-albero-{{ indice }}">
+      <td class="col-indice mono">{{ indice + 1 }}</td>
+      <td class="col-qta mono">{{ figlio.quantita }}</td>
+      <td class="col-codice mono">{{ figlio.oggetto.codice }}</td>
+      <td>{{ figlio.oggetto.descrizione }}</td>
+      <td class="col-contato">&nbsp;</td>
+    </tr>
+    {% if figlio.figli %}{{ righe_albero(figlio, indice + 1) }}{% endif %}
+  {% endfor %}
+{% endmacro %}
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Foglio di prelievo {{ oggetto.codice }}</title>
+  <link rel="stylesheet" href="/static/css/app.css?v={{ versione_static }}">
+</head>
+<body class="corpo-stampa">
+
+<header class="stampa-testa">
+  <div>
+    <h1>Foglio di prelievo</h1>
+    <p class="stampa-oggetto">{{ oggetto.codice }} &mdash; {{ oggetto.descrizione }}</p>
+  </div>
+  <div class="stampa-meta">
+    {% if azienda %}<p>{{ azienda }}</p>{% endif %}
+    <p>{{ data }}</p>
+    <p>Quantita': <strong>{{ quantita }}</strong> {{ 'pezzo/i' if quantita == 1 else 'pezzi' }}</p>
+  </div>
+</header>
+
+{% if oggetto.e_fantasma %}
+  <p class="stampa-nota">
+    Assemblaggio fantasma: scaricarlo scala automaticamente i pezzi elencati sotto.
+  </p>
+{% else %}
+  <p class="stampa-nota">
+    Assemblaggio reale: per i pezzi elencati sotto non serve prelevare nulla dallo sciolo,
+    vanno scalati solo con l'operazione di montaggio.
+  </p>
+{% endif %}
+
+{% if not esplosione %}
+  <p class="stampa-vuoto">Distinta vuota: nessun materiale da prelevare.</p>
+{% else %}
+  <table class="tabella tabella-stampa">
+    <thead>
+      <tr>
+        <th class="col-indice">#</th>
+        <th class="col-qta">Qta'</th>
+        <th class="col-codice">Codice</th>
+        <th>Descrizione</th>
+        <th class="col-contato">Verificato</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if oggetto.stoccato %}
+        <tr class="riga-albero-0 riga-riferimento">
+          <td class="col-indice mono">1</td>
+          <td class="col-qta mono">{{ quantita }}</td>
+          <td class="col-codice mono">{{ oggetto.codice }}</td>
+          <td>{{ oggetto.descrizione }} &mdash; <em>assemblaggio già pronto</em></td>
+          <td class="col-contato">&nbsp;</td>
+        </tr>
+      {% endif %}
+      {{ righe_albero(esplosione, 0) }}
+    </tbody>
+  </table>
+{% endif %}
+
+<p class="stampa-piede">
+  Documento generato da {{ nome_app }} il {{ data }} &middot; verificare il prelievo prima di confermare lo scarico.
+</p>
+
+</body>
+</html>

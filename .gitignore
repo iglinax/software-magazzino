@@ -1,0 +1,5 @@
+# Archivio locale: copie zip di salvataggio, non vanno su GitHub
+_archivio/
+
+# File generati dall'utente (le regole del progetto stanno in magazzino/.gitignore)
+*.zip

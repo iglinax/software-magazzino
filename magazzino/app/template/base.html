@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block titolo %}{{ nome_app }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css?v={{ versione_static }}">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <meta name="theme-color" content="#0f172a">
+  {% if protocollo_https %}
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  {% endif %}
+  <script src="/static/js/htmx.min.js?v={{ versione_static }}" defer></script>
+  <script src="/static/js/menu.js?v={{ versione_static }}" defer></script>
+{% block scripti %}{% endblock %}
+</head>
+<body class="min-h-full bg-slate-100 text-slate-900 antialiased">
+
+<a href="#contenuto" class="salta-al-contenuto">Vai al contenuto</a>
+
+<header class="intestazione">
+  <div class="intestazione-inner">
+    <div class="marchio">
+      <span class="marchio-sigla">MG</span>
+      <span class="marchio-testo">
+        <strong>{{ nome_app }}</strong>
+        <small>Fase 1 &middot; movimenti e anagrafica</small>
+      </span>
+    </div>
+
+    <nav class="navigazione-principale" aria-label="Navigazione principale">
+      <a href="/" class="nav-voce">Dashboard</a>
+      <a href="/movimenti/scarico" class="nav-voce">Scarico</a>
+      <a href="/movimenti/carico" class="nav-voce">Carico</a>
+      <a href="/report/giacenze" class="nav-voce">Giacenze</a>
+
+      <div class="menu-contenitore">
+        <button type="button" id="btn-menu" class="nav-voce nav-pulsante"
+                aria-label="Menu" aria-expanded="false" aria-controls="menu-navigazione">
+          <span class="hamburger" aria-hidden="true"></span>
+          <span class="testo-pulsante">Menu</span>
+        </button>
+        <div id="menu-navigazione" class="menu-navigazione" hidden>
+          <a href="/storico" class="nav-voce">Storico</a>
+          <a href="/oggetti" class="nav-voce">Articoli</a>
+          <a href="/macchine" class="nav-voce">Macchine</a>
+          <a href="/diagnostica" class="nav-voce">Diagnosi</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="indicatore-https" title="{{ 'HTTPS attivo: fotocamera abilitata' if protocollo_https else 'HTTP: la fotocamera NON funzionera dal telefono' }}">
+      {% if protocollo_https %}HTTPS{% else %}HTTP &mdash; fotocamera spenta{% endif %}
+    </div>
+  </div>
+</header>
+
+<main id="contenuto" class="contenuto">
+  {% block contenuto %}{% endblock %}
+</main>
+
+<footer class="pie">
+  <p>Server locale &middot; database su questo PC &middot; nessun dato esce dall'azienda</p>
+</footer>
+
+</body>
+</html>
