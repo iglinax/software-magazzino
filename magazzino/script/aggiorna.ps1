@@ -70,10 +70,11 @@ function Invoke-Nativo {
 
     I programmi esterni scrivono su stderr anche quando funzionano (per
     esempio pip avvisa che si tratta di un'installazione modificabile).
-    PowerShell trasformerebbe quelle righe in oggetti ErrorRecord che, con
-    ErrorActionPreference = 'Stop', interromperebbero lo script. Qui si
-    intercettano e si stampano come testo normale; l'unico giudizio
-    sull'esito resta il codice di uscita.
+    Con ErrorActionPreference = 'Stop' quelle righe interromperebbero lo
+    script; qui la preferenza viene portata temporaneamente a 'Continue',
+    che lascia passare i messaggi senza fermare nulla, e l'errore viene
+    unito all'uscita con 2>&1. L'unico giudizio sull'esito resta il
+    codice di uscita del programma.
   #>
   param(
     [Parameter(Mandatory)] [string]$Programma,
@@ -84,7 +85,7 @@ function Invoke-Nativo {
   )
 
   $precedente = $ErrorActionPreference
-  $ErrorActionPreference = 'SilentlyContinue'
+  $ErrorActionPreference = 'Continue'
   try {
     if ($Cartella) { Push-Location $Cartella }
     $output = & $Programma @Argomenti 2>&1
@@ -97,7 +98,9 @@ function Invoke-Nativo {
   $righe = @()
   foreach ($riga in $output) {
     if ($riga -is [System.Management.Automation.ErrorRecord]) {
-      $righe += $riga.Exception.Message
+      $testo = $riga.Exception.Message
+      if (-not $testo) { $testo = [string]$riga }
+      $righe += $testo
     } else {
       $righe += [string]$riga
     }
@@ -109,8 +112,10 @@ function Invoke-Nativo {
     }
   }
 
+  $script:UltimoCodice = $codice
+
   if ($RestituisciOutput) {
-    return ($righe -join "`n").Trim()
+    return (($righe | Where-Object { $_ -ne $null }) -join "`n").Trim()
   }
   return $codice
 }
@@ -201,9 +206,15 @@ if ($disponibile -eq '0') {
     if ($riga.Trim()) { Write-Host "    $($riga.Trim())" -ForegroundColor DarkGray }
   }
 
-  if ((Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'pull', '--ff-only') -NascondiOutput) -ne 0) {
-    Write-Host 'Aggiornamento non riuscito (conflitto con modifiche locali).' -ForegroundColor Red
-    Write-Host 'Il software attuale resta attivo. Risolvi il conflitto e rilancia.'
+  $esitoPull = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'pull', '--ff-only') -NascondiOutput -RestituisciOutput
+  if ($script:UltimoCodice -ne 0) {
+    Write-Host 'Aggiornamento non riuscito.' -ForegroundColor Red
+    foreach ($riga in ($esitoPull -split "`n")) {
+      if ($riga.Trim()) { Write-Host "  $($riga.Trim())" -ForegroundColor Red }
+    }
+    Write-Host 'Il software attuale resta attivo e funzionante.'
+    Write-Host 'Se il messaggio parla di "modifiche locali", qualcuno ha cambiato'
+    Write-Host 'un file a mano: ripristinalo con "git checkout -- ." e rilancia.'
     exit 1
   }
   $versioneDopo = Invoke-Nativo -Programma 'git' -Argomenti @('-C', $repo, 'rev-parse', '--short', 'HEAD') -NascondiOutput -RestituisciOutput
