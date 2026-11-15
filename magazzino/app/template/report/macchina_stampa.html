@@ -24,30 +24,17 @@
   <p class="stampa-piede">{{ macchina.note }}</p>
 {% endif %}
 
-<table class="tabella tabella-stampa">
-  <thead>
-    <tr>
-      <th class="col-qta">Per macchina</th>
-      <th class="col-codice">Codice</th>
-      <th>Descrizione</th>
-      <th class="col-qta">In magazzino</th>
-      <th class="col-contato">Preso</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for riga in verifica.righe %}
-      <tr>
-        <td class="col-qta mono">{{ riga.richiesto_per_macchina }}</td>
-        <td class="mono">{{ riga.oggetto.codice }}</td>
-        <td>{{ riga.oggetto.descrizione }}</td>
-        <td class="col-qta mono">{{ riga.disponibile }}</td>
-        <td class="col-contato">&nbsp;</td>
-      </tr>
-    {% else %}
-      <tr><td colspan="5" class="testo-vuoto">Il modello non ha componenti.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+{% from "macchine/_albero.html" import albero_pezzi %}
+
+<div class="albero-testa stampa-testa-albero">
+  <span class="albero-quantita mono">Per macchina</span>
+  <span class="albero-codice">Codice</span>
+  <span class="albero-descrizione">Descrizione</span>
+  <span class="albero-giacenza">In magazzino</span>
+  <span class="albero-colonna">Preso</span>
+</div>
+
+{{ albero_pezzi(verifica.albero, 1, True) }}
 
 <p class="stampa-piede">
   Documento generato da {{ nome_app }} il {{ data }}.

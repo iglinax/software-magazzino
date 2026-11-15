@@ -23,7 +23,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_sessione
 from app.main import app
 from app.modelli import Macchina, MacchinaComponente, Movimento, Oggetto
-from app.servizi.macchine import esplodi_macchina, verifica
+from app.servizi.macchine import esplodi_macchina, foglie_albero, verifica
 from tests.fabriche import crea_assemblaggio, crea_parte
 
 
@@ -392,3 +392,151 @@ def test_stampa_del_foglio_macchina(client, magazzino):
     assert risposta.status_code == 200
     assert "Foglio di prelievo macchina" in risposta.text
     assert "BAS-1" in risposta.text  # anche i pezzi dentro il telaio
+
+
+# --- modello senza componenti: l'avviso giusto, nessuna forzatura ------------
+
+
+def test_modello_senza_componenti_mostra_l_avviso_giusto(client):
+    """Un modello vuoto deve dirlo, non offrire un bottone inutile.
+
+    Contro la regressione: il template chiedeva `distingta_vuota` invece di
+    `distinta_vuota`. In Jinja un attributo inesistente e' falso, quindi
+    l'avviso "non ha componenti" non compariva mai e la pagina di scarico
+    offriva "Forza e registra" su un modello da cui non si puo' scaricare
+    nulla.
+    """
+    sessione = client.sessione
+    macchina = crea_macchina(sessione)
+
+    dettaglio = client.get(f"/macchine/{macchina.id}")
+    assert dettaglio.status_code == 200
+    assert "non ha componenti" in dettaglio.text
+
+
+def test_modello_senza_componenti_non_offre_la_forzatura(client):
+    sessione = client.sessione
+    macchina = crea_macchina(sessione)
+
+    scarico = client.get(f"/macchine/{macchina.id}/scarico")
+    assert scarico.status_code == 200
+    assert "Forza e registra" not in scarico.text
+
+
+# --- l'albero dei pezzi -------------------------------------------------------
+
+
+def test_la_verifica_mostra_da_quale_assemblaggio_viene_ogni_pezzo(client, magazzino):
+    """I pezzi sono mostrati come albero, non come una lista piatta."""
+    sessione = client.sessione
+    macchina = crea_macchina(sessione, componenti=[(magazzino["telaio"], 1)])
+
+    risposta = client.get(f"/macchine/{macchina.id}")
+    assert risposta.status_code == 200
+    # il telaio e' al primo livello, i suoi pezzi sono rientrati
+    assert "TEL-1" in risposta.text
+    assert "BAS-1" in risposta.text
+    assert "padding-left: 18px" in risposta.text  # i pezzi dentro il telaio
+
+
+def test_l_albero_conta_come_la_verifica(client, magazzino):
+    """L'albero e il conteggio devono dire le stesse cose.
+
+    Se i due calcoli divergono, la schermata mostrerebbe un pezzo che
+    l'anteprima non scala: in magazzino significa prendere il pezzo sbagliato.
+    """
+    sessione = client.sessione
+    macchina = crea_macchina(
+        sessione, componenti=[(magazzino["telaio"], 1), (magazzino["esterno"], 2)]
+    )
+    sessione.expire_all()
+    macchina = sessione.get(Macchina, macchina.id)
+
+    controllo = verifica(sessione, macchina, 1)
+    foglie = foglie_albero(controllo.albero)
+
+    atteso = {r.oggetto.codice: r.richiesto for r in controllo.righe}
+    ottenuto = {}
+    for foglia in foglie:
+        ottenuto[foglia.oggetto.codice] = (
+            ottenuto.get(foglia.oggetto.codice, 0) + foglia.quantita
+        )
+
+    assert ottenuto == atteso
+
+
+def test_l_albero_scende_dentro_l_assemblaggio_fantasma(client, magazzino):
+    sessione = client.sessione
+    macchina = crea_macchina(sessione, componenti=[(magazzino["telaio"], 1)])
+    sessione.expire_all()
+    macchina = sessione.get(Macchina, macchina.id)
+
+    controllo = verifica(sessione, macchina, 1)
+    foglie = foglie_albero(controllo.albero)
+
+    # dentro il telaio ci sono tre pezzi: il telaio non e' una foglia
+    assert [f.oggetto.codice for f in foglie] == ["BAS-1", "EST-1", "INT-1"]
+    # l'interno era richiesto due volte
+    interno = [f for f in foglie if f.oggetto.codice == "INT-1"][0]
+    assert interno.quantita == 2
+
+
+# --- il movimento porta il collegamento al modello ----------------------------
+
+
+def test_lo_scarico_della_macchina_collega_il_movimento_al_modello(client, magazzino):
+    """Lo scarico di una macchina deve dire quale modello e' stato.
+
+    Il riferimento testuale si legge a occhio, ma il collegamento e' un dato
+    vero: con quello si puo' chiedere quante macchine di un modello sono
+    uscite, senza andare a cercare una stringa.
+    """
+    sessione = client.sessione
+    macchina = crea_macchina(sessione, componenti=[(magazzino["esterno"], 1)])
+
+    risposta = client.post(f"/macchine/{macchina.id}/scarico", data={"quantita": "1"})
+    assert risposta.status_code == 200
+
+    sessione.expire_all()
+    movimento = sessione.query(Movimento).order_by(Movimento.id.desc()).first()
+    assert movimento.macchina_id == macchina.id
+    assert movimento.riferimento == "Macchina MOD-1"
+
+
+def test_lo_storno_conserva_il_collegamento_con_il_modello(client, magazzino):
+    sessione = client.sessione
+    macchina = crea_macchina(sessione, componenti=[(magazzino["esterno"], 1)])
+
+    client.post(f"/macchine/{macchina.id}/scarico", data={"quantita": "1"})
+    sessione.expire_all()
+    originale = sessione.query(Movimento).order_by(Movimento.id.desc()).first()
+
+    risposta = client.post(f"/movimenti/{originale.id}/storna", data={"nota": ""})
+    assert risposta.status_code == 200
+
+    sessione.expire_all()
+    storno = sessione.query(Movimento).order_by(Movimento.id.desc()).first()
+    assert storno.macchina_id == macchina.id
+    assert storno.storna_di == originale.id
+
+
+def test_un_movimento_normale_non_ha_macchina(client, magazzino):
+    """Solo lo scarico di una macchina porta il collegamento."""
+    sessione = client.sessione
+    oggetto = magazzino["esterno"]
+
+    import json
+    righe = json.dumps([{"oggetto_id": oggetto.id, "quantita": 1}])
+
+    risposta = client.post(
+        "/movimenti/conferma",
+        data={
+            "tipo_pagina": "scarico",
+            "righe": righe,
+        },
+    )
+    assert risposta.status_code == 200
+
+    sessione.expire_all()
+    movimento = sessione.query(Movimento).order_by(Movimento.id.desc()).first()
+    assert movimento.macchina_id is None

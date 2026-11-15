@@ -245,6 +245,7 @@ def esegui_scarico_macchina(
         note=note,
         origine=origine,
         forzato=forzato,
+        macchina_id=macchina.id,
     )
 
 
@@ -345,6 +346,7 @@ def _scrivi_movimento(
     origine: OrigineMovimento = OrigineMovimento.MANUALE,
     forzato: bool = False,
     storna_di: int | None = None,
+    macchina_id: int | None = None,
 ) -> Movimento:
     """Scrive intestazione, righe di richiesta e righe di effetto."""
     movimento = Movimento(
@@ -356,6 +358,7 @@ def _scrivi_movimento(
         origine=origine,
         forzato=forzato,
         storna_di=storna_di,
+        macchina_id=macchina_id,
     )
     sessione.add(movimento)
     sessione.flush()
@@ -449,6 +452,7 @@ def _registra(
     forzato: bool = False,
     storna_di: int | None = None,
     blocca_negativo: bool = True,
+    macchina_id: int | None = None,
 ) -> Risultato:
     """Scrive il documento e muove le giacenze.
 
@@ -478,6 +482,7 @@ def _registra(
         origine=origine,
         forzato=forzato and bool(problemi),
         storna_di=storna_di,
+        macchina_id=macchina_id,
     )
     _aggiorna_giacenze(sessione, effetti)
     sessione.flush()
@@ -571,6 +576,9 @@ def storna(
         origine=originale.origine,
         forzato=True,
         storna_di=originale.id,
+        # lo storno resta legato alla stessa macchina: annullare lo scarico
+        # di una macchina non deve far perdere il collegamento con il modello
+        macchina_id=originale.macchina_id,
     )
     _aggiorna_giacenze(sessione, inversi)
     sessione.flush()

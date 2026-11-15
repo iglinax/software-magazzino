@@ -16,8 +16,34 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.modelli import Macchina, MacchinaComponente, Oggetto
+from app.modelli import Componente, Macchina, MacchinaComponente, Oggetto
 from app.servizi.distinte import CicloInDistinta, esplodi_righe
+
+
+@dataclass
+class NodoMacchina:
+    """Un nodo dell'albero dei pezzi che compongono una macchina.
+
+    La radice e' il modello; i figli sono i suoi componenti. Un componente
+    che e' un assemblaggio fantasma viene scomposto nei suoi pezzi, cosi'
+    si vede da dove viene ogni pezzo. Un ricambio o un assemblaggio reale
+    resta un pezzo unico: e' una foglia.
+    """
+
+    oggetto: Oggetto
+    quantita: int  # per una macchina
+    profondita: int = 0
+    disponibile: int = 0
+    figli: list["NodoMacchina"] = field(default_factory=list)
+
+    @property
+    def e_foglia(self) -> bool:
+        return not self.figli
+
+    @property
+    def richiesto(self) -> int:
+        """Quanti pezzi di questo livello servono per una macchina."""
+        return self.quantita
 
 
 @dataclass
@@ -43,6 +69,9 @@ class VerificaMacchina:
     limitante: Oggetto | None = None
     righe: list[RigaVerifica] = field(default_factory=list)
     distinta_vuota: bool = False
+    # Gli stessi pezzi di `righe`, ma come albero: serve a mostrare da quale
+    # assemblaggio viene ogni pezzo.
+    albero: list[NodoMacchina] = field(default_factory=list)
 
     @property
     def mancanti(self) -> list[RigaVerifica]:
@@ -68,8 +97,99 @@ def carica_macchina(sessione: Session, macchina_id: int) -> Macchina | None:
             selectinload(Macchina.componenti)
             .selectinload(MacchinaComponente.oggetto)
             .selectinload(Oggetto.componenti)
+            .selectinload(Componente.figlio)
         )
     )
+
+
+def _nodo(
+    sessione: Session,
+    oggetto: Oggetto,
+    quantita: int,
+    profondita: int,
+    percorso: tuple[int, ...],
+) -> NodoMacchina:
+    """Un nodo dell'albero, con sotto i pezzi se e' un assemblaggio fantasma.
+
+    Il controllo dei cicli e' lo stesso delle distinte degli articoli: se un
+    assemblaggio contenesse se stesso, chi lo cerca riceve un errore e non
+    una pagina che non risponde.
+    """
+    if oggetto.id in percorso:
+        raise CicloInDistinta(
+            f"Ciclo nella distinta del modello attorno a {oggetto.codice}"
+        )
+
+    nodo = NodoMacchina(
+        oggetto=oggetto,
+        quantita=quantita,
+        profondita=profondita,
+        disponibile=oggetto.giacenza,
+    )
+
+    # Solo i fantasmi si esplodono: un assemblaggio reale e' un pezzo unico.
+    if not oggetto.e_assemblaggio or oggetto.stoccato:
+        return nodo
+
+    for componente in sorted(oggetto.componenti, key=lambda c: (c.posizione, c.id)):
+        figlio = componente.figlio
+        if figlio is None:
+            continue  # componente orfano: non blocca, ma non si puo' mostrare
+        nodo.figli.append(
+            _nodo(
+                sessione,
+                figlio,
+                componente.quantita * quantita,
+                profondita + 1,
+                (*percorso, oggetto.id),
+            )
+        )
+    return nodo
+
+
+def albero_macchina(
+    sessione: Session, macchina: Macchina, quantita: int = 1
+) -> list[NodoMacchina]:
+    """I pezzi che compongono il modello, come albero.
+
+    Le quantita' sono per una macchina: il confronto con lo stock si fa
+    moltiplicando per il numero di macchine richieste.
+    """
+    nodi: list[NodoMacchina] = []
+    for componente in macchina.componenti:
+        oggetto = componente.oggetto
+        if oggetto is None:
+            continue
+        nodi.append(
+            _nodo(
+                sessione,
+                oggetto,
+                componente.quantita * quantita,
+                0,
+                (),
+            )
+        )
+    return nodi
+
+
+def foglie_albero(nodi: list[NodoMacchina]) -> list[NodoMacchina]:
+    """Le sole foglie dell'albero: i pezzi che stanno davvero in magazzino.
+
+    Sono le stesse righe su cui si muovono le giacenze, quindi sono le
+    righe da confrontare con lo stock.
+    """
+    foglie: list[NodoMacchina] = []
+
+    def _scendi(nodo: NodoMacchina) -> None:
+        if nodo.e_foglia:
+            foglie.append(nodo)
+            return
+        for figlio in nodo.figli:
+            _scendi(figlio)
+
+    for nodo in nodi:
+        _scendi(nodo)
+    return foglie
 
 
 def righe_macchina(sessione: Session, macchina: Macchina) -> list[tuple[Oggetto, int]]:
@@ -114,6 +234,7 @@ def verifica(
             if quantita == 1
             else esplodi_macchina(sessione, macchina, quantita)
         )
+        albero = albero_macchina(sessione, macchina, 1)
     except CicloInDistinta:
         return VerificaMacchina(macchina=macchina, quantita=0)
 
@@ -150,6 +271,7 @@ def verifica(
         quantita=max(quante or 0, 0),
         limitante=limitante,
         righe=righe_verifica,
+        albero=albero,
     )
 
 

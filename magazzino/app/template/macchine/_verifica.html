@@ -1,11 +1,12 @@
+{% from "macchine/_albero.html" import albero_pezzi %}
 {#
-Verifica di disponibilita' di un modello di macchina.
+  Verifica di disponibilita' di un modello di macchina.
 
-Risponde alla domanda che l'amministrazione si fa prima di consegnare:
-"per questa macchina ci sono tutti i pezzi?".
+  Risponde alla domanda che l'amministrazione si fa prima di consegnare:
+  "per questa macchina ci sono tutti i pezzi?".
 #}
 
-{% if verifica.distingta_vuota %}
+{% if verifica.distinta_vuota %}
   <div class="avviso avviso-errore">
     <strong>Questo modello non ha componenti.</strong>
     <div>Aggiungine sotto, altrimenti non si puo' costruire nulla.</div>
@@ -54,36 +55,20 @@ Risponde alla domanda che l'amministrazione si fa prima di consegnare:
       </div>
     {% endif %}
 
-    <div class="tabella-contenitore">
-      <table class="tabella tabella-movimento">
-        <thead>
-          <tr>
-            <th class="col-qta">Per macchina</th>
-            <th class="col-qta">Servono</th>
-            <th class="col-codice">Codice</th>
-            <th>Descrizione</th>
-            <th class="col-giacenza">In magazzino</th>
-            <th class="col-giacenza">Dopo</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for riga in verifica.righe %}
-            <tr class="{{ 'riga-principale' }}">
-              <td class="col-qta mono">{{ riga.richiesto_per_macchina }}</td>
-              <td class="col-qta mono">{{ riga.richiesto }}</td>
-              <td class="col-codice">
-                <a href="/oggetti/{{ riga.oggetto.id }}" class="link-codice mono">{{ riga.oggetto.codice }}</a>
-              </td>
-              <td>{{ riga.oggetto.descrizione }}</td>
-              <td class="col-giacenza mono">{{ riga.disponibile }}</td>
-              <td class="col-giacenza mono {{ 'segno-negativo' if riga.mancante > 0 else 'segno-positivo' }}">
-                {{ riga.disponibile - riga.richiesto }}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    {#
+      I pezzi sono mostrati come albero: sotto ogni assemblaggio si vede
+      da dove viene ogni pezzo. Le due colonne a destra sono lo stock
+      attuale e quello che resta dopo lo scarico.
+    #}
+    <div class="albero-testa">
+      <span class="albero-quantita mono">Per macchina</span>
+      <span class="albero-codice">Codice</span>
+      <span class="albero-descrizione">Descrizione</span>
+      <span class="albero-giacenza">In magazzino</span>
+      <span class="albero-dopo">Dopo</span>
     </div>
+
+    {{ albero_pezzi(verifica.albero, quantita) }}
 
     {% if verifica.limitante %}
       <p class="aiuto">
