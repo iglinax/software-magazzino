@@ -10,13 +10,48 @@ telefono. Segui le sezioni in ordine: sono ~30 minuti di lavoro una volta sola.
 | | |
 |---|---|
 | **Cosa serve** | Un PC Windows che resta acceso, con IP fisso sulla rete |
-| **Cosa si installa** | Python 3.11+ e le dipendenze del progetto. Nient'altro |
+| **Cosa si installa** | Python 3.11+, Git, `mkcert`. Le dipendenze del progetto si installano con un comando |
+| **Serve Node.js?** | No. Node serve solo in sviluppo, per ricompilare il CSS. Sul PC server non si installa |
+| **Serve un account GitHub?** | Sì, per ricevere gli aggiornamenti. Il repository è privato: serve un accesso (vedi sezione 13) |
 | **Costo** | Zero. Nessun abbonamento, nessun servizio esterno |
 | **Dove finiscono i dati** | Solo in `dati\magazzino.db` sul PC server. Nessun passaggio in rete |
+
+### I programmi da installare sul PC server
+
+| Programma | Serve per | Come si installa |
+|---|---|---|
+| **Python 3.11+** | far girare il software | sezione 3.1 |
+| **Git** | ricevere gli aggiornamenti da GitHub | `winget install Git.Git` |
+| **mkcert** | i certificati HTTPS (senza, la fotocamera del telefono non funziona) | sezione 4.1 |
+| **GitHub CLI** *oppure* un **token** | autenticarsi per scaricare gli aggiornamenti | sezione 13 |
+
+Tutti si installano con una riga di comando, senza pagare nulla:
+
+```
+winget install Git.Git
+winget install FiloSottile.mkcert
+winget install GitHub.cli
+```
+
+> Se il PC aziendale non ha mai avuto Git, la copia tramite chiavetta USB
+> descritta nella sezione 1 resta valida: si puo' comunque installare il
+> software a mano. Ma **senza Git non ci sono aggiornamenti automatici**:
+> ogni nuova versione va ricopiata a mano. La sezione 13 spiega come si
+> fa per non doverlo fare.
 
 ---
 
 ## 1. Cosa copiare sul PC aziendale
+
+> **Nota.** Le sezioni che seguono descrivono l'installazione **copiando la
+> cartella** (chiavetta USB, rete locale, pendrive). Va benissimo e resta
+> il modo più semplice per una sola installazione.
+>
+> Se invece vuoi **aggiornare il software in automatico** quando esce una
+> versione nuova, il PC server deve essere una **copia del repository
+> GitHub**: il codice si scarica con `git pull` e le tabelle del database si
+> aggiornano da sole. La procedura è in **sezione 13**. Il resto di questa
+> guida vale identico: cambia solo da dove arrivano i file.
 
 Copia **tutta** la cartella `magazzino` sul PC server. Puoi usare una chiavetta
 USB, la rete locale o un pendrive: ~2 MB (il resto si ricrea con un comando).
@@ -120,6 +155,14 @@ PC prima di occuparti dei certificati. **Tornerai a metterlo `false` al passo 4.
 
 ### 4.1 Installare mkcert (una volta)
 
+Il modo più semplice, con un comando:
+
+```
+winget install FiloSottile.mkcert
+```
+
+Se `winget` non è disponibile, scarica a mano:
+
 - Scarica `mkcert-v1.4.4-windows-amd64.exe` da
   <https://github.com/FiloSottile/mkcert/releases>
 - Rinominalo in `mkcert.exe` e mettilo in una cartella comoda, per esempio
@@ -127,6 +170,17 @@ PC prima di occuparti dei certificati. **Tornerai a metterlo `false` al passo 4.
 - Aggiungi `C:\Programmi\mkcert` al PATH:
   *Impostazioni → Sistema → Informazioni di sistema → Impostazioni avanzate →
   Variabili d'ambiente → Modifica → Nuovo*
+
+Verifica che sia andato bene:
+
+```
+mkcert -version
+```
+
+> **Attenzione:** `mkcert` va installato **solo sul PC server**, non sul
+> telefono e non sugli altri PC. Crea una certificazione locale (una CA)
+> che vale per questo PC: copiarla altrove non ha senso e la chiave
+> privata non deve uscire dal computer che l'ha generata.
 
 ### 4.2 Generare i certificati
 
@@ -388,7 +442,7 @@ foglio di prelievo stampato.
 
 ---
 
-## 11. Aggiornare il software (dopo la prima installazione)
+## 13. Installare da GitHub e aggiornare il software
 
 Il software si aggiorna da GitHub. Sul PC server, quando vuoi portare la
 versione piu' recente:
@@ -396,6 +450,19 @@ versione piu' recente:
 ```
 script\aggiorna.bat
 ```
+
+Lo script funziona solo se la cartella è una **copia del repository GitHub**
+(cioè se contiene la cartella nascosta `.git`). Se il PC server è stato
+installato copiando la cartella con la chiavetta USB, vedi sotto
+*"Se il PC server non era una copia GitHub"*.
+
+**Serve Git installato sul PC server.** Se non c'è:
+
+```
+winget install Git.Git
+```
+
+Poi riavvia il PC (o apri una nuova finestra di comando) e riprova.
 
 Lo script, da solo:
 
@@ -457,7 +524,50 @@ installalo con `winget install FiloSottile.mkcert`).
 
 ### Se vuoi aggiornare in automatico
 
-Il comando si puo' anche lanciare senza passare dal PC: si puo' creare
-un'operazione pianificata di Windows che esegue `script\aggiorna.bat`
-una volta al giorno. Conviene farla in una fascia in cui il server non
-serve, perche' durante l'aggiornamento resta fermo.
+Il comando si puo' anche lanciare senza passare dal PC: si crea un'
+operazione pianificata di Windows che esegue `script\aggiorna.bat` una
+volta al giorno. Conviene farla in una fascia in cui il server non serve,
+perche' durante l'aggiornamento resta fermo (tipicamente 1-2 minuti).
+
+1. Apri **Task Scheduler** (Utilità di pianificazione) e scegli
+   *Crea attività di base*.
+2. *Generalità*: nome `Aggiorna Magazzino`, deseleziona *Esegui solo
+   quando l'utente è connesso*.
+3. *Trigger*: *Nuovo* → *Giornalmente*, scegli l'ora (per esempio le 5:30
+   del mattino, quando il magazzino è chiuso).
+4. *Azioni*: *Nuovo* → *Avvia un programma*, programma
+   `C:\Programmi\SoftwareMagazzino\magazzino\script\aggiorna.bat`,
+   *Avvia in*: la cartella `magazzino\script`.
+5. *Condizioni*: togli *Avvia l'attività solo se il computer è collegato
+   all'alimentazione*, altrimenti su un portatile l'aggiornamento salta.
+6. *Impostazioni*: lascia abilitato *Se l'attività non viene avviata,
+   pianificala per riavvii*.
+
+Con la stessa finestra si puo' fare anche il **backup** del database ogni
+notte, come al punto 8.
+
+**Il PC server deve essere acceso e collegato alla rete** nelle ore in cui
+l'operazione è pianificata: se è spento, l'aggiornamento semplicemente non
+avviene e verrà rimesso in coda alla prima accensione successiva.
+
+**Cosa succede a un aggiornamento automatico, in una riga:** il server si
+ferma, viene fatto un backup del database, si scarica il codice nuovo, si
+reinstallano le dipendenze, il database viene allineato al codice nuovo
+**senza perdere i dati**, si eseguono i test e il server riparte. Se i test
+falliscono il server **non** riparte e resta la versione precedente: si
+vede dal PC, in `/diagnostica`, che il programma non risponde.
+
+**Come si fa, in pratica.** Sul PC di sviluppo si pubblica la versione
+nuova con tre comandi:
+
+```
+git add -A
+git commit -m "descrizione della modifica"
+git push origin master
+```
+
+Sul PC server, il giorno dopo (o a mano con `script\aggiorna.bat`),
+l'aggiornamento arriva da solo.
+
+Nessun passaggio di file, nessuna chiavetta USB, nessun rischio di
+dimenticarsi di copiare una versione nuova.
