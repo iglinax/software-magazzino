@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Storico movimenti {{ data }}</title>
+  <link rel="stylesheet" href="/static/css/app.css?v={{ versione_static }}">
+</head>
+<body class="corpo-stampa">
+
+<header class="stampa-testa">
+  <div>
+    <h1>Storico movimenti</h1>
+    <p class="stampa-oggetto">Periodo: {{ periodo }}</p>
+  </div>
+  <div class="stampa-meta">
+    {% if azienda %}<p>{{ azienda }}</p>{% endif %}
+    <p>{{ data }}</p>
+    <p>{{ movimenti | length }} documenti</p>
+  </div>
+</header>
+
+{% if not movimenti %}
+  <p class="stampa-vuoto">Nessun movimento nel periodo indicato.</p>
+{% else %}
+  <table class="tabella tabella-stampa">
+    <thead>
+      <tr>
+        <th class="col-indice">N.</th>
+        <th class="col-data">Data</th>
+        <th class="col-tipo">Tipo</th>
+        <th>Articolo</th>
+        <th class="col-qta">Qta'</th>
+        <th>Riferimento</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for movimento in movimenti %}
+        {% for riga in movimento.righe if riga.esplosione %}
+          <tr>
+            <td class="col-indice mono">{{ movimento.id }}</td>
+            <td class="col-data mono">{{ movimento.data.strftime('%d/%m/%Y') }}</td>
+            <td>
+              {{ movimento.etichetta_tipo }}
+              {% if movimento.forzato %}<strong>FORZATO</strong>{% endif %}
+              {% if movimento.storna_di %}(storno del {{ movimento.storna_di }}){% endif %}
+            </td>
+            <td class="mono">{{ riga.oggetto.codice }} — {{ riga.oggetto.descrizione }}</td>
+            <td class="col-qta mono">{{ riga.quantita }}</td>
+            <td>{{ movimento.riferimento or '' }}</td>
+          </tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+<p class="stampa-piede">
+  Documento generato da {{ nome_app }} il {{ data }}.
+  Sono elencate le righe di effetto: quello che e' successo alle giacenze.
+</p>
+
+</body>
+</html>

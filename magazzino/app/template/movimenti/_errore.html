@@ -1,0 +1,15 @@
+<div class="avviso avviso-errore">
+  <strong>Operazione non riuscita.</strong>
+  <div>{{ messaggio }}</div>
+  {% if problemi %}
+    <ul class="lista-problemi">
+      {% for p in problemi %}
+        <li>
+          <strong>{{ nomi[p.oggetto_id].split(' — ')[0] }}</strong>
+          <span class="dettaglio">{{ nomi[p.oggetto_id].split(' — ')[1] }}</span>
+          <span class="pill pill-negativo">ne mancano {{ p.mancante }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>

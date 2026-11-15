@@ -1,0 +1,13 @@
+{
+  "name": "magazzino-strumenti",
+  "private": true,
+  "description": "Solo strumenti di sviluppo: il CSS compilato viene committato in app/static/css",
+  "scripts": {
+    "css": "tailwindcss -i ./app/static/css/sorgente.css -o ./app/static/css/app.css --minify",
+    "css:watch": "tailwindcss -i ./app/static/css/sorgente.css -o ./app/static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "tailwindcss": "^4.0.0"
+  }
+}

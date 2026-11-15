@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titolo %}{{ macchina.codice }} &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <p class="percorso"><a href="/macchine">Macchine</a> / {{ macchina.codice }}</p>
+    <h1 class="titolo-pagina">{{ macchina.codice }}</h1>
+    <p class="sottotitolo">{{ macchina.descrizione }}</p>
+  </div>
+  <div class="azioni-principali">
+    <a href="/macchine/{{ macchina.id }}/stampa" target="_blank" class="btn btn-secondario">
+      Stampa foglio di prelievo
+    </a>
+    <a href="/macchine/{{ macchina.id }}/scarico?quantita={{ quantita }}" class="btn btn-primario">
+      Scarica la macchina
+    </a>
+  </div>
+</div>
+
+{% if macchina.note %}
+  <div class="avviso avviso-info">{{ macchina.note }}</div>
+{% endif %}
+
+{% include "macchine/_verifica.html" %}
+
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Componenti del modello</h2>
+    <span class="testo-vuoto-inline">{{ macchina.componenti|length }} righe</span>
+  </div>
+
+  <div id="tabella-distinta"
+       hx-get="/macchine/{{ macchina.id }}/righe"
+       hx-trigger="refresh-distinta from:body"
+       hx-swap="innerHTML">
+    {% include "macchine/_righe.html" %}
+  </div>
+</section>
+
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Aggiungi un componente</h2>
+  </div>
+
+  <form class="barra-ricerca"
+        hx-get="/macchine/{{ macchina.id }}/cerca"
+        hx-trigger="input changed delay:250ms, search"
+        hx-target="#risultati-ricerca"
+        hx-swap="innerHTML">
+    <input type="search"
+           name="q"
+           class="campo-ricerca"
+           placeholder="Cerca un ricambio o un assemblaggio&hellip;"
+           autocomplete="off">
+  </form>
+
+  <div id="risultati-ricerca" class="risultati-ricerca">
+    {% include "macchine/_risultati_ricerca.html" %}
+  </div>
+</section>
+
+<div class="riga-azioni">
+  <a href="/macchine/{{ macchina.id }}/modifica" class="btn btn-secondario">
+    Modifica il modello
+  </a>
+</div>
+{% endblock %}

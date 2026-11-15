@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block titolo %}Scarico {{ macchina.codice }} &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <p class="percorso">
+      <a href="/macchine">Macchine</a> /
+      <a href="/macchine/{{ macchina.id }}">{{ macchina.codice }}</a> / scarico
+    </p>
+    <h1 class="titolo-pagina">Scarica la macchina</h1>
+    <p class="sottotitolo">
+      {{ macchina.descrizione }} &middot; {{ quantita }} {% if quantita == 1 %}macchina{% else %}macchine{% endif %}
+    </p>
+  </div>
+  <a href="/macchine/{{ macchina.id }}" class="btn btn-secondario">Annulla</a>
+</div>
+
+{% if errore %}
+  <div class="avviso avviso-errore">
+    <strong>{{ errore }}</strong>
+  </div>
+{% endif %}
+
+{% include "macchine/_verifica.html" %}
+
+<section class="sezione" id="zona-conferma">
+  <div class="scheda">
+    <form method="post" action="/macchine/{{ macchina.id }}/scarico">
+      <input type="hidden" name="quantita" value="{{ quantita }}">
+
+      <div class="campo">
+        <label for="riferimento">Riferimento</label>
+        <input type="text" id="riferimento" name="riferimento"
+               placeholder="Cliente, ordine&hellip;" maxlength="255" autocomplete="off">
+        <p class="aiuto">
+          Se lo lasci vuoto ci mettiamo il codice del modello, così nello
+          storico si capisce da quale macchina è partito lo scarico.
+        </p>
+      </div>
+
+      <div class="campo">
+        <label for="note">Note</label>
+        <input type="text" id="note" name="note" maxlength="500" autocomplete="off">
+      </div>
+
+      <div class="azioni-modulo">
+        {% if verifica.completa %}
+          <button type="submit" class="btn btn-primario btn-grande">
+            Conferma lo scarico
+          </button>
+        {% else %}
+          <button type="submit" class="btn btn-primario btn-grande" disabled>
+            Manca materiale
+          </button>
+        {% endif %}
+      </div>
+    </form>
+
+    {% if not verifica.completa and not verifica.distingta_vuota %}
+      <p class="aiuto">
+        Non si può registrare: manca materiale. Si può forzare come in ogni
+        altro scarico, ma conviene sapere che cosa manca prima.
+      </p>
+      <form method="post" action="/macchine/{{ macchina.id }}/scarico"
+            onsubmit="return confirm('Registrare lo scarico anche con la giacenza negativa?')">
+        <input type="hidden" name="quantita" value="{{ quantita }}">
+        <input type="hidden" name="forzato" value="true">
+        <button type="submit" class="btn btn-pericolo btn-grande">
+          Forza e registra
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

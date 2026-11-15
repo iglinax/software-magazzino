@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block titolo %}Giacenze &middot; {{ nome_app }}{% endblock %}
+
+{% macro tipo_etichetta(oggetto) %}
+  {% if not oggetto.e_assemblaggio %}
+    <span class="etichetta etichetta-parte">Ricambio</span>
+  {% elif oggetto.stoccato %}
+    <span class="etichetta etichetta-reale">Ass. reale</span>
+  {% else %}
+    <span class="etichetta etichetta-fantasma">Ass. fantasma</span>
+  {% endif %}
+{% endmacro %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <h1 class="titolo-pagina">Giacenze di magazzino</h1>
+    <p class="sottotitolo">{{ oggetti | length }} articoli &middot; {{ data }}</p>
+  </div>
+  <div class="azioni-principali">
+    <a href="/report/giacenze.csv" class="btn btn-secondario">Scarica CSV</a>
+    <a href="/report/giacenze/stampa" target="_blank" class="btn btn-secondario">Stampa</a>
+    <a href="/oggetti" class="btn btn-secondario">Anagrafica</a>
+  </div>
+</div>
+
+<div class="tabella-contenitore">
+  <table class="tabella">
+    <thead>
+      <tr>
+        <th class="col-codice">Codice</th>
+        <th>Descrizione</th>
+        <th class="col-tipo">Tipo</th>
+        <th class="col-barcode">Codice a barre</th>
+        <th class="col-qta">Giacenza</th>
+        <th class="col-qta">Disponibile</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for oggetto in oggetti %}
+        {% set disp = disponibilita.get(oggetto.id) %}
+        <tr class="{{ 'riga-sotto-scorta' if oggetto.scorta_minima is not none and oggetto.giacenza <= oggetto.scorta_minima }}">
+          <td class="col-codice">
+            <a href="/oggetti/{{ oggetto.id }}" class="link-codice mono">{{ oggetto.codice }}</a>
+          </td>
+          <td>
+            {{ oggetto.descrizione }}
+            {% if not oggetto.attivo %}<span class="etichetta etichetta-spento">disattivato</span>{% endif %}
+            {% if disp and oggetto.e_fantasma and disp.quantita == 0 %}
+              <div class="nota-limitante">
+                manca: {{ disp.limitante.codice if disp.limitante else 'materiale' }}
+              </div>
+            {% endif %}
+          </td>
+          <td class="col-tipo">{{ tipo_etichetta(oggetto) }}</td>
+          <td class="col-barcode mono">{{ oggetto.barcode or '' }}</td>
+          <td class="col-qta">
+            {% if oggetto.e_fantasma %}<span class="testo-vuoto-inline">&mdash;</span>
+            {% elif oggetto.giacenza < 0 %}<span class="pill pill-negativo">{{ oggetto.giacenza }}</span>
+            {% else %}<span class="mono">{{ oggetto.giacenza }}</span>{% endif %}
+          </td>
+          <td class="col-qta">
+            {% if oggetto.e_fantasma %}
+              {% if disp and disp.quantita > 0 %}
+                <span class="pill pill-ok">{{ disp.quantita }}</span>
+              {% else %}
+                <span class="pill pill-zero">0</span>
+              {% endif %}
+            {% else %}
+              <span class="testo-vuoto-inline">&mdash;</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="testo-vuoto">Nessun articolo in anagrafica.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

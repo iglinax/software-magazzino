@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block titolo %}{{ 'Modifica' if oggetto else 'Nuovo articolo' }} &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <h1 class="titolo-pagina">{{ 'Modifica articolo' if oggetto else 'Nuovo articolo' }}</h1>
+    {% if oggetto %}<p class="sottotitolo mono">{{ oggetto.codice }}</p>{% endif %}
+  </div>
+  <a href="{{ '/oggetti/' ~ oggetto.id if oggetto else '/oggetti' }}" class="btn btn-secondario">Annulla</a>
+</div>
+
+{% if errori %}
+  <div class="avviso avviso-errore">
+    <strong>Controlla i campi evidenziati.</strong>
+  </div>
+{% endif %}
+
+<form method="post"
+      action="{{ '/oggetti/' ~ oggetto.id if oggetto else '/oggetti' }}"
+      class="modulo scheda">
+  <div class="scheda-griglia">
+    <div class="campo {% if errori.codice %}campo-errore{% endif %}">
+      <label for="codice">Codice interno *</label>
+      <input type="text" id="codice" name="codice" required maxlength="64"
+             value="{{ dati.codice }}" autocomplete="off">
+      {% if errori.codice %}<p class="messaggio-errore">{{ errori.codice }}</p>{% endif %}
+    </div>
+
+    <div class="campo {% if errori.descrizione %}campo-errore{% endif %}">
+      <label for="descrizione">Descrizione *</label>
+      <input type="text" id="descrizione" name="descrizione" required maxlength="255"
+             value="{{ dati.descrizione }}" autocomplete="off">
+      {% if errori.descrizione %}<p class="messaggio-errore">{{ errori.descrizione }}</p>{% endif %}
+    </div>
+
+    <div class="campo {% if errori.barcode %}campo-errore{% endif %}">
+      <label for="barcode">Codice a barre</label>
+      <input type="text" id="barcode" name="barcode" maxlength="128"
+             value="{{ dati.barcode }}" autocomplete="off" class="mono">
+      <p class="aiuto">Facoltativo: gli articoli senza codice si scelgono a mano dalla ricerca.</p>
+      {% if errori.barcode %}<p class="messaggio-errore">{{ errori.barcode }}</p>{% endif %}
+    </div>
+
+    <div class="campo">
+      <label for="tipo">Tipo *</label>
+      <select id="tipo" name="tipo" {% if oggetto %}disabled{% endif %}>
+        <option value="PARTE" {% if dati.tipo == 'PARTE' %}selected{% endif %}>Ricambio singolo</option>
+        <option value="ASSEMBLAGGIO" {% if dati.tipo == 'ASSEMBLAGGIO' %}selected{% endif %}>Sotto assemblaggio</option>
+      </select>
+      {% if oggetto %}
+        <input type="hidden" name="tipo" value="{{ dati.tipo }}">
+        <p class="aiuto">Il tipo non è modificabile dopo la creazione.</p>
+      {% endif %}
+      {% if errori.tipo %}<p class="messaggio-errore">{{ errori.tipo }}</p>{% endif %}
+    </div>
+
+    {% if dati.tipo == 'ASSEMBLAGGIO' %}
+      <div class="campo campo-largo">
+        <label class="etichetta-casella">
+          <input type="checkbox" name="stoccato" value="true" {% if dati.stoccato %}checked{% endif %}>
+          <span>
+            <strong>Assemblaggio reale</strong>
+            <small>
+              Spuntalo se l'assemblaggio esiste fisicamente in magazzino (arriva dal fornitore
+              o lo saldate in casa). Se lo lasci disattivato è un assemblamento "fantasma":
+              non ha giacenza propria e serve solo a scalare i componenti con un comando unico.
+            </small>
+          </span>
+        </label>
+      </div>
+    {% endif %}
+
+    <div class="campo {% if errori.scorta_minima %}campo-errore{% endif %}">
+      <label for="scorta_minima">Scorta minima</label>
+      <input type="number" id="scorta_minima" name="scorta_minima" min="0"
+             value="{{ dati.scorta_minima }}" class="mono">
+      <p class="aiuto">Serve per gli avvisi in dashboard. Facoltativo.</p>
+      {% if errori.scorta_minima %}<p class="messaggio-errore">{{ errori.scorta_minima }}</p>{% endif %}
+    </div>
+
+    <div class="campo campo-largo">
+      <label for="descrizione_lunga">Descrizione estesa</label>
+      <textarea id="descrizione_lunga" name="descrizione_lunga" rows="2"
+                maxlength="2000">{{ dati.descrizione_lunga }}</textarea>
+    </div>
+
+    <div class="campo campo-largo">
+      <label for="note">Note interne</label>
+      <textarea id="note" name="note" rows="2" maxlength="2000">{{ dati.note }}</textarea>
+    </div>
+  </div>
+
+  <div class="azioni-modulo">
+    <button type="submit" class="btn btn-primario btn-grande">
+      {{ 'Salva modifiche' if oggetto else 'Crea articolo' }}
+    </button>
+    <a href="{{ '/oggetti/' ~ oggetto.id if oggetto else '/oggetti' }}" class="btn btn-secondario btn-grande">Annulla</a>
+  </div>
+</form>
+
+{% if oggetto %}
+  <div class="zona-pericolosa">
+    <h2>Elimina articolo</h2>
+    <p>Possibile solo se l'articolo non ha giacenza e non compare in nessuna distinta.</p>
+    <form method="post" action="/oggetti/{{ oggetto.id }}/elimina"
+          onsubmit="return confirm('Eliminare definitivamente {{ oggetto.codice }}?')">
+      <button type="submit" class="btn btn-pericolo">Elimina {{ oggetto.codice }}</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

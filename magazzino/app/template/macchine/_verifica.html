@@ -1,0 +1,96 @@
+{#
+Verifica di disponibilita' di un modello di macchina.
+
+Risponde alla domanda che l'amministrazione si fa prima di consegnare:
+"per questa macchina ci sono tutti i pezzi?".
+#}
+
+{% if verifica.distingta_vuota %}
+  <div class="avviso avviso-errore">
+    <strong>Questo modello non ha componenti.</strong>
+    <div>Aggiungine sotto, altrimenti non si puo' costruire nulla.</div>
+  </div>
+{% else %}
+  <section class="sezione">
+    <div class="sezione-testa">
+      <h2>Verifica di disponibilità</h2>
+      {% if verifica.quantita > 0 %}
+        <span class="pill pill-ok">si possono costruire {{ verifica.quantita }}</span>
+      {% else %}
+        <span class="pill pill-negativo">non se ne puo' costruire nessuna</span>
+      {% endif %}
+    </div>
+
+    <form class="barra-ricerca" method="get" action="/macchine/{{ macchina.id }}">
+      <label for="quantita" class="testo-vuoto-inline">Quante macchine?</label>
+      <input type="number" id="quantita" name="quantita" value="{{ quantita }}"
+             min="1" max="1000" class="input-quantita mono">
+      <button type="submit" class="btn btn-secondario">Verifica</button>
+    </form>
+
+    {% if verifica.mancanti %}
+      <div class="avviso avviso-errore">
+        <strong>Mancano questi pezzi per {{ quantita }} {% if quantita == 1 %}macchina{% else %}macchine{% endif %}:</strong>
+        <ul class="lista-problemi">
+          {% for riga in verifica.mancanti %}
+            <li>
+              <strong>{{ riga.oggetto.codice }}</strong>
+              <span class="dettaglio">{{ riga.oggetto.descrizione }}</span>
+              <span class="pill pill-negativo">
+                mancano {{ riga.mancante }} (ne servono {{ riga.richiesto }}, ce ne sono {{ riga.disponibile }})
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% else %}
+      <div class="avviso avviso-ok">
+        <strong>Tutto il materiale c'è.</strong>
+        <div>
+          Per {{ quantita }} {% if quantita == 1 %}macchina{% else %}macchine{% endif %}
+          {% if quantita == 1 %}serve{% else %}servono{% endif %}
+          tutto quello che c'è in tabella sotto.
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="tabella-contenitore">
+      <table class="tabella tabella-movimento">
+        <thead>
+          <tr>
+            <th class="col-qta">Per macchina</th>
+            <th class="col-qta">Servono</th>
+            <th class="col-codice">Codice</th>
+            <th>Descrizione</th>
+            <th class="col-giacenza">In magazzino</th>
+            <th class="col-giacenza">Dopo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for riga in verifica.righe %}
+            <tr class="{{ 'riga-principale' }}">
+              <td class="col-qta mono">{{ riga.richiesto_per_macchina }}</td>
+              <td class="col-qta mono">{{ riga.richiesto }}</td>
+              <td class="col-codice">
+                <a href="/oggetti/{{ riga.oggetto.id }}" class="link-codice mono">{{ riga.oggetto.codice }}</a>
+              </td>
+              <td>{{ riga.oggetto.descrizione }}</td>
+              <td class="col-giacenza mono">{{ riga.disponibile }}</td>
+              <td class="col-giacenza mono {{ 'segno-negativo' if riga.mancante > 0 else 'segno-positivo' }}">
+                {{ riga.disponibile - riga.richiesto }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if verifica.limitante %}
+      <p class="aiuto">
+        Il pezzo che limita è
+        <strong>{{ verifica.limitante.codice }}</strong>: finché non ne arriva
+        altro, le macchine non si possono completare.
+      </p>
+    {% endif %}
+  </section>
+{% endif %}

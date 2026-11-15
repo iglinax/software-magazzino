@@ -1,0 +1,74 @@
+{% if analisi.errore %}
+  <div class="avviso avviso-errore">
+    <strong>Operazione non possibile.</strong>
+    <div>{{ analisi.errore }}</div>
+  </div>
+
+{% elif not analisi.righe %}
+  <p class="testo-vuoto">
+    Inquadra un codice a barre oppure cerca un articolo: qui compare quello
+    che verra' scalato, prima di confermare.
+  </p>
+
+{% else %}
+  {% if analisi.problemi %}
+    <div class="avviso avviso-errore">
+      <strong>Operazione bloccata: giacenza insufficiente.</strong>
+      <div>Mancano questi pezzi. Puoi tornare indietro e rimetterli, oppure forzare.</div>
+      <ul class="lista-problemi">
+        {% for p in analisi.problemi %}
+          <li>
+            <strong>{{ nomi[p.oggetto_id].split(' — ')[0] }}</strong>
+            <span class="dettaglio">{{ nomi[p.oggetto_id].split(' — ')[1] }}</span>
+            <span class="pill pill-negativo">ne mancano {{ p.mancante }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="tabella-contenitore">
+    <table class="tabella tabella-movimento">
+      <thead>
+        <tr>
+          <th class="col-qta">Qta'</th>
+          <th class="col-codice">Codice</th>
+          <th>Descrizione</th>
+          <th class="col-giacenza">Giacenza ora</th>
+          <th class="col-giacenza">Dopo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for riga in analisi.righe %}
+          {% set o = riga.oggetto %}
+          <tr class="riga-{{ 'esplosione' if riga.esplosione else 'principale' }}">
+            <td class="col-qta mono {{ 'segno-positivo' if riga.quantita > 0 else 'segno-negativo' }}">
+              {{ riga.quantita }}
+            </td>
+            <td class="col-codice">
+              {% if riga.esplosione %}
+                <span class="mono">{{ o.codice }}</span>
+              {% else %}
+                <a href="/oggetti/{{ o.id }}" class="link-codice mono">{{ o.codice }}</a>
+              {% endif %}
+            </td>
+            <td>
+              {{ o.descrizione }}
+              {% if riga.esplosione %}
+                <span class="nota-esplosione">da {{ riga.richiesta_codice }}</span>
+              {% endif %}
+            </td>
+            <td class="col-giacenza mono">{{ riga.giacenza }}</td>
+            <td class="col-giacenza mono {{ 'segno-positivo' if riga.dopo > riga.giacenza else 'segno-negativo' }}">
+              {{ riga.dopo }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="riepilogo">
+    {{ analisi.totale_pezzi }} pezzi in totale
+  </p>
+{% endif %}

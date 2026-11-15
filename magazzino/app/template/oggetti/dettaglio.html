@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block titolo %}{{ oggetto.codice }} &middot; {{ nome_app }}{% endblock %}
+
+{% macro nodo_esplosione(nodo, indice) %}
+  <li class="albero-nodo">
+    <div class="albero-riga" style="padding-left: {{ indice * 20 }}px">
+      <span class="albero-quantita mono">{{ nodo.quantita }} &times;</span>
+      <a href="/oggetti/{{ nodo.oggetto.id }}" class="albero-codice mono">{{ nodo.oggetto.codice }}</a>
+      <span class="albero-descrizione">{{ nodo.oggetto.descrizione }}</span>
+      {% if nodo.oggetto.e_assemblaggio %}
+        <span class="etichetta {{ 'etichetta-reale' if nodo.oggetto.stoccato else 'etichetta-fantasma' }}">
+          {{ 'reale' if nodo.oggetto.stoccato else 'fantasma' }}
+        </span>
+      {% endif %}
+    </div>
+    {% if nodo.figli %}
+      <ul class="albero-figli">
+        {% for figlio in nodo.figli %}{{ nodo_esplosione(figlio, indice + 1) }}{% endfor %}
+      </ul>
+    {% endif %}
+  </li>
+{% endmacro %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <p class="percorso"><a href="/oggetti">Articoli</a> / {{ oggetto.codice }}</p>
+    <h1 class="titolo-pagina">{{ oggetto.descrizione }}</h1>
+    <p class="sottotitolo mono">{{ oggetto.codice }}</p>
+  </div>
+  <div class="azioni-principali">
+    {% if oggetto.e_assemblaggio %}
+      <a href="/oggetti/{{ oggetto.id }}/distinta" class="btn btn-primario">Modifica distinta</a>
+      <a href="/oggetti/{{ oggetto.id }}/distinta/stampa" target="_blank" class="btn btn-secondario">Stampa distinta</a>
+    {% endif %}
+    <a href="/oggetti/{{ oggetto.id }}/modifica" class="btn btn-secondario">Modifica anagrafica</a>
+  </div>
+</div>
+
+<div class="scheda">
+  <div class="scheda-griglia">
+    <div class="cella-scheda">
+      <span class="etichetta-scheda">Tipo</span>
+      <span class="valore-scheda">
+        {% if not oggetto.e_assemblaggio %}
+          <span class="etichetta etichetta-parte">Ricambio singolo</span>
+        {% elif oggetto.stoccato %}
+          <span class="etichetta etichetta-reale">Assemblaggio reale</span>
+        {% else %}
+          <span class="etichetta etichetta-fantasma">Assemblaggio fantasma</span>
+        {% endif %}
+      </span>
+    </div>
+
+    <div class="cella-scheda">
+      <span class="etichetta-scheda">Codice a barre</span>
+      <span class="valore-scheda mono">{{ oggetto.barcode or 'nessuno' }}</span>
+    </div>
+
+    {% if oggetto.e_fantasma %}
+      <div class="cella-scheda">
+        <span class="etichetta-scheda">Disponibilita' calcolata</span>
+        <span class="valore-scheda">
+          {% if disp.quantita > 0 %}
+            <span class="pill pill-ok">{{ disp.quantita }} pezzi</span>
+          {% else %}
+            <span class="pill pill-zero">non disponibile</span>
+          {% endif %}
+        </span>
+      </div>
+      <div class="cella-scheda">
+        <span class="etichetta-scheda">Componente limitante</span>
+        <span class="valore-scheda">
+          {% if disp.limitante %}
+            <a href="/oggetti/{{ disp.limitante.id }}" class="link-codice mono">{{ disp.limitante.codice }}</a>
+            &mdash; {{ disp.limitante.descrizione }}
+          {% else %}
+            nessuno
+          {% endif %}
+        </span>
+      </div>
+    {% elif oggetto.e_assemblaggio %}
+      <div class="cella-scheda">
+        <span class="etichetta-scheda">Giacenza</span>
+        <span class="valore-scheda">
+          {% if oggetto.giacenza > 0 %}
+            <span class="pill pill-ok">{{ oggetto.giacenza }}</span>
+          {% elif oggetto.giacenza < 0 %}
+            <span class="pill pill-negativo">{{ oggetto.giacenza }}</span>
+          {% else %}
+            <span class="pill pill-zero">0</span>
+          {% endif %}
+        </span>
+      </div>
+    {% endif %}
+
+    {% if oggetto.scorta_minima is not none %}
+      <div class="cella-scheda">
+        <span class="etichetta-scheda">Scorta minima</span>
+        <span class="valore-scheda mono">{{ oggetto.scorta_minima }}</span>
+      </div>
+    {% endif %}
+
+    {% if oggetto.descrizione_lunga %}
+      <div class="cella-scheda cella-larga">
+        <span class="etichetta-scheda">Descrizione estesa</span>
+        <span class="valore-scheda">{{ oggetto.descrizione_lunga }}</span>
+      </div>
+    {% endif %}
+
+    {% if oggetto.note %}
+      <div class="cella-scheda cella-larga">
+        <span class="etichetta-scheda">Note interne</span>
+        <span class="valore-scheda">{{ oggetto.note }}</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Distinta base</h2>
+    {% if oggetto.e_assemblaggio %}
+      <a href="/oggetti/{{ oggetto.id }}/distinta" class="btn btn-secondario">Modifica</a>
+    {% endif %}
+  </div>
+
+  {% if not oggetto.e_assemblaggio %}
+    <p class="testo-vuoto">I ricambi singoli non hanno una distinta: sono il livello base.</p>
+  {% elif not oggetto.componenti %}
+    <p class="testo-vuoto">
+      Distinta base vuota.
+      {% if oggetto.e_fantasma %}
+        Finche' resta vuota l'assemblaggio non è disponibile: servono componenti da cui misurare.
+      {% endif %}
+    </p>
+  {% else %}
+    <div class="tabella-contenitore">
+      <table class="tabella">
+        <thead>
+          <tr>
+            <th class="col-qta">Qta'</th>
+            <th class="col-codice">Codice</th>
+            <th>Descrizione</th>
+            <th class="col-tipo">Tipo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for componente in oggetto.componenti %}
+            <tr>
+              <td class="col-qta mono">{{ componente.quantita }}</td>
+              <td class="col-codice">
+                <a href="/oggetti/{{ componente.figlio.id }}" class="link-codice mono">{{ componente.figlio.codice }}</a>
+              </td>
+              <td>{{ componente.figlio.descrizione }}</td>
+              <td class="col-tipo">
+                {% if not componente.figlio.e_assemblaggio %}
+                  <span class="etichetta etichetta-parte">Ricambio</span>
+                {% elif componente.figlio.stoccato %}
+                  <span class="etichetta etichetta-reale">Ass. reale</span>
+                {% else %}
+                  <span class="etichetta etichetta-fantasma">Ass. fantasma</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+
+{% if oggetto.e_assemblaggio %}
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Materiale necessario</h2>
+    <span class="testo-vuoto-inline">tutto quello che serve per 1 pezzo, scendendo nei sotto assemblaggi</span>
+  </div>
+
+  {% if not esplosione %}
+    <div class="avviso avviso-errore">
+      La distinta contiene un ciclo: non è possibile calcolare il materiale necessario.
+    </div>
+  {% else %}
+    <ul class="albero">
+      {{ nodo_esplosione(esplosione, 0) }}
+    </ul>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

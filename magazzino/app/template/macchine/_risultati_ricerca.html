@@ -1,0 +1,32 @@
+{% if testo %}
+  <ul class="lista-risultati">
+    {% for candidato in candidati %}
+      {% set presente = candidato.id in gia_presenti %}
+      <li class="riga-risultato">
+        <div class="riga-risultato-info">
+          <span class="mono risultato-codice">{{ candidato.codice }}</span>
+          <span class="risultato-descrizione">{{ candidato.descrizione }}</span>
+          {% if presente %}
+            <span class="etichetta etichetta-neutro">già presente: verrà sommato</span>
+          {% endif %}
+        </div>
+
+        <form hx-post="/macchine/{{ macchina.id }}/aggiungi"
+              hx-target="#tabella-distinta"
+              hx-swap="innerHTML"
+              class="riga-risultato-azione">
+          <input type="hidden" name="oggetto_id" value="{{ candidato.id }}">
+          <input type="number" name="quantita" value="1" min="1" max="10000"
+                 class="input-quantita mono" aria-label="Quantita">
+          <button type="submit" class="btn-bottone">Aggiungi</button>
+        </form>
+      </li>
+    {% else %}
+      <li class="testo-vuoto">Nessun articolo corrisponde a "{{ testo }}".</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="testo-vuoto">
+    Scrivi almeno due lettere del codice o della descrizione per cercare un componente.
+  </p>
+{% endif %}

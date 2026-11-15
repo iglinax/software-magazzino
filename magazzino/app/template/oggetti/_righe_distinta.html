@@ -1,0 +1,65 @@
+{% if errore_distinta %}
+  <div class="avviso avviso-errore">{{ errore_distinta }}</div>
+{% endif %}
+
+{% if not oggetto.componenti %}
+  <p class="testo-vuoto">
+    Nessun componente. Scaricare {{ oggetto.codice }} non scalerebbe niente:
+    usa la ricerca qui sotto per aggiungere i pezzi che lo compongono.
+  </p>
+{% else %}
+  <div class="tabella-contenitore">
+    <table class="tabella">
+      <thead>
+        <tr>
+          <th class="col-qta">Qta' per pezzo</th>
+          <th class="col-codice">Codice</th>
+          <th>Descrizione</th>
+          <th class="col-tipo">Tipo</th>
+          <th class="col-azioni">Azioni</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for componente in oggetto.componenti %}
+          <tr>
+            <td class="col-qta">
+              <form hx-post="/oggetti/{{ oggetto.id }}/distinta/quantita/{{ componente.id }}"
+                    hx-target="#tabella-distinta"
+                    hx-swap="innerHTML"
+                    class="riga-quantita">
+                <input type="number"
+                       name="quantita"
+                       value="{{ componente.quantita }}"
+                       min="1"
+                       max="10000"
+                       class="input-quantita mono"
+                       onchange="this.form.requestSubmit()">
+              </form>
+            </td>
+            <td class="col-codice">
+              <a href="/oggetti/{{ componente.figlio.id }}" class="link-codice mono">{{ componente.figlio.codice }}</a>
+            </td>
+            <td>{{ componente.figlio.descrizione }}</td>
+            <td class="col-tipo">
+              {% if not componente.figlio.e_assemblaggio %}
+                <span class="etichetta etichetta-parte">Ricambio</span>
+              {% elif componente.figlio.stoccato %}
+                <span class="etichetta etichetta-reale">Ass. reale</span>
+              {% else %}
+                <span class="etichetta etichetta-fantasma">Ass. fantasma</span>
+              {% endif %}
+            </td>
+            <td class="col-azioni">
+              <form hx-post="/oggetti/{{ oggetto.id }}/distinta/rimuovi/{{ componente.id }}"
+                    hx-target="#tabella-distinta"
+                    hx-swap="innerHTML"
+                    hx-confirm="Togliere {{ componente.figlio.codice }} dalla distinta?">
+                <button type="submit" class="btn-bottone btn-bottone-pericolo">Togli</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}

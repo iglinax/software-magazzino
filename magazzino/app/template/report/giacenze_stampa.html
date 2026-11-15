@@ -1,0 +1,64 @@
+{% macro tipo_etichetta(oggetto) %}
+  {% if not oggetto.e_assemblaggio %}Ricambio
+  {% elif oggetto.stoccato %}Ass. reale
+  {% else %}Ass. fantasma{% endif %}
+{% endmacro %}
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Giacenze {{ data }}</title>
+  <link rel="stylesheet" href="/static/css/app.css?v={{ versione_static }}">
+</head>
+<body class="corpo-stampa">
+
+<header class="stampa-testa">
+  <div>
+    <h1>Giacenze di magazzino</h1>
+    <p class="stampa-oggetto">{{ data }}</p>
+  </div>
+  <div class="stampa-meta">
+    {% if azienda %}<p>{{ azienda }}</p>{% endif %}
+    <p>{{ oggetti | length }} articoli</p>
+  </div>
+</header>
+
+<table class="tabella tabella-stampa">
+  <thead>
+    <tr>
+      <th class="col-codice">Codice</th>
+      <th>Descrizione</th>
+      <th class="col-tipo">Tipo</th>
+      <th class="col-qta">Giacenza</th>
+      <th class="col-qta">Disponibile</th>
+      <th class="col-contato">Contato</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for oggetto in oggetti %}
+      {% set disp = disponibilita.get(oggetto.id) %}
+      <tr>
+        <td class="mono">{{ oggetto.codice }}</td>
+        <td>{{ oggetto.descrizione }}</td>
+        <td>{{ tipo_etichetta(oggetto) }}</td>
+        <td class="col-qta mono">
+          {% if oggetto.e_fantasma %}&mdash;{% else %}{{ oggetto.giacenza }}{% endif %}
+        </td>
+        <td class="col-qta mono">
+          {% if oggetto.e_fantasma %}{{ disp.quantita if disp else 0 }}{% else %}&mdash;{% endif %}
+        </td>
+        <td class="col-contato">&nbsp;</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p class="stampa-piede">
+  Documento generato da {{ nome_app }} il {{ data }}.
+  Per i ricambi e gli assemblaggi reali vale la giacenza; per gli assemblaggi
+  fantasma vale la disponibilita' calcolata sui pezzi.
+</p>
+
+</body>
+</html>

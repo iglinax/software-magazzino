@@ -1,0 +1,20 @@
+{
+  "name": "Gestione Magazzino",
+  "short_name": "Magazzino",
+  "description": "Gestione magazzino, ricambi e sotto assemblaggi",
+  "start_url": "/oggetti",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "/static/icona.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

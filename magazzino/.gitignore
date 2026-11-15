@@ -1,0 +1,21 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Configurazione personale: contiene i percorsi di questa macchina
+.env
+
+# Dati e backup: mai nel controllo versione, sono i dati del magazzino
+dati/
+backup/
+
+# Certificati: la chiave privata non deve uscire dal PC che la genera
+certificati/
+
+# Strumenti di sviluppo (il CSS compilato in app/static e' gia' committato)
+node_modules/
+
+# Test temporanei
+.pytest_cache/

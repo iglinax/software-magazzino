@@ -1,0 +1,15 @@
+<div class="avviso avviso-ok esito-movimento">
+  <strong>
+    {% if risultato.forzato %}Registrato in forzatura.{% else %}Registrato.{% endif %}
+  </strong>
+  <div>Documento n. {{ risultato.movimento_id }}</div>
+  <div>
+    Scarico di {{ quantita|default(1) }} {{ macchina.codice }}.
+    <a href="/storico">Vedi lo storico</a>
+  </div>
+  {% if risultato.forzato %}
+    <div class="nota-forzatura">
+      La giacenza era negativa: controlla il documento quando hai un momento.
+    </div>
+  {% endif %}
+</div>

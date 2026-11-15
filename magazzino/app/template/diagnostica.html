@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titolo %}Diagnosi fotocamera &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <h1 class="titolo-pagina">Prova fotocamera e codici a barre</h1>
+    <p class="sottotitolo">
+      Pagina di controllo. Serve a verificare che HTTPS, il permesso
+      fotocamera e la lettura dei codici funzionino su questo dispositivo.
+    </p>
+  </div>
+  <a href="/oggetti" class="btn btn-secondario">Torna agli articoli</a>
+</div>
+
+<!--
+  I dati della riga diagnostica arrivano al browser senza round-trip: sono
+  fatti noti al momento del rendering (HTTPS attivo o no, nome del
+  certificato) e devono essere visibili anche se JavaScript fallisce.
+-->
+<div class="scheda"
+     data-https="{{ 'true' if https else 'false' }}"
+     data-certificato="{{ certificato }}">
+
+  <h2>1. Come si vede questa pagina</h2>
+  <div id="esito-contesto" class="avviso avviso-info">Controllo in corso&hellip;</div>
+
+  <ul class="lista-controlli">
+    <li id="chk-contesto"><span class="esito">&mdash;</span> Contesto sicuro</li>
+    <li id="chk-https"><span class="esito">&mdash;</span> Server in HTTPS</li>
+    <li id="chk-cert"><span class="esito">&mdash;</span> Certificato in uso</li>
+    <li id="chk-lettore"><span class="esito">&mdash;</span> Lettore di codici</li>
+    <li id="chk-foto"><span class="esito">&mdash;</span> Fotocamera raggiungibile</li>
+    <li id="chk-permesso"><span class="esito">&mdash;</span> Permesso concesso</li>
+  </ul>
+
+  <h2>2. Prova di lettura</h2>
+  <p class="aiuto">
+    Avvia la fotocamera e inquadra un codice a barre. Se non hai un codice
+    a portata di mano, va bene anche: quello che conta e' che l'inquadratura
+    si veda e che la fotocamera si accenda.
+  </p>
+
+  <div class="riga-azioni">
+    <button type="button" id="btn-avvia" class="btn btn-primario btn-grande">Avvia fotocamera</button>
+    <button type="button" id="btn-ferma" class="btn btn-secondario btn-grande" hidden>Ferma</button>
+  </div>
+
+  <div id="area-video" class="area-video" hidden>
+    <video id="video" playsinline muted></video>
+    <div class="mirino" aria-hidden="true"></div>
+  </div>
+
+  <div id="esito-lettura" class="avviso avviso-info" hidden></div>
+
+  <h3>Oppure digita il codice</h3>
+  <p class="aiuto">
+    Il terzo livello della catena: se la fotocamera non parte, si scrive il
+    codice a mano e l'articolo viene identificato lo stesso. In magazzino
+    questa via deve esistere sempre.
+  </p>
+  <form class="barra-ricerca" id="form-manuale">
+    <input type="text" id="input-manuale" class="campo-ricerca mono"
+           placeholder="Codice a barre o codice articolo" autocomplete="off">
+    <button type="submit" class="btn btn-primario">Identifica</button>
+  </form>
+  <div id="esito-manuale" class="avviso avviso-info" hidden></div>
+
+  <h2>3. Cosa significa per la lettura</h2>
+  <table class="tabella">
+    <thead>
+      <tr><th>Dispositivo</th><th>Lettore che verra' usato</th><th>Affidabilita'</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Android (Chrome)</td>
+        <td>Nativo <span class="etichetta etichetta-reale">BarcodeDetector</span></td>
+        <td>Alta: lettura istantanea, riconosce anche il barcode</td>
+      </tr>
+      <tr>
+        <td>PC (Chrome)</td>
+        <td>ZXing <span class="etichetta etichetta-neutro">fallback</span></td>
+        <td>Buona con la webcam; con un lettore USB e' immediata</td>
+      </tr>
+      <tr>
+        <td>Qualsiasi</td>
+        <td>Manuale <span class="etichetta etichetta-neutro">sempre attivo</span></td>
+        <td>L'unica via che non puo' fallire</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripti %}
+<script src="/static/js/zxing.min.js?v={{ versione_static }}" defer></script>
+<script src="/static/js/lettore-barcode.js?v={{ versione_static }}" defer></script>
+<script src="/static/js/diagnostica.js?v={{ versione_static }}" defer></script>
+{% endblock %}

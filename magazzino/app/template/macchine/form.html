@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titolo %}{{ 'Modifica' if macchina else 'Nuovo modello' }} &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <p class="percorso"><a href="/macchine">Macchine</a> / nuovo modello</p>
+    <h1 class="titolo-pagina">
+      {{ 'Modifica modello' if macchina else 'Nuovo modello di macchina' }}
+    </h1>
+  </div>
+  <a href="{{ '/macchine/' ~ macchina.id if macchina else '/macchine' }}" class="btn btn-secondario">Annulla</a>
+</div>
+
+{% if errori %}
+  <div class="avviso avviso-errore">
+    <strong>Controlla i campi evidenziati.</strong>
+  </div>
+{% endif %}
+
+<form method="post"
+      action="{{ '/macchine/' ~ macchina.id if macchina else '/macchine' }}"
+      class="modulo scheda">
+  <div class="scheda-griglia">
+    <div class="campo {% if errori.codice %}campo-errore{% endif %}">
+      <label for="codice">Codice del modello *</label>
+      <input type="text" id="codice" name="codice" required maxlength="64"
+             value="{{ dati.codice }}" autocomplete="off" class="mono">
+      {% if errori.codice %}<p class="messaggio-errore">{{ errori.codice }}</p>{% endif %}
+    </div>
+
+    <div class="campo {% if errori.descrizione %}campo-errore{% endif %}">
+      <label for="descrizione">Descrizione *</label>
+      <input type="text" id="descrizione" name="descrizione" required maxlength="255"
+             value="{{ dati.descrizione }}" autocomplete="off">
+      {% if errori.descrizione %}<p class="messaggio-errore">{{ errori.descrizione }}</p>{% endif %}
+    </div>
+
+    <div class="campo campo-largo">
+      <label for="note">Note interne</label>
+      <textarea id="note" name="note" rows="2" maxlength="2000">{{ dati.note }}</textarea>
+      <p class="aiuto">
+        Il modello è una descrizione: qui puoi annotare a cosa serve, per
+        quale cliente, in quale ordine.
+      </p>
+    </div>
+  </div>
+
+  <div class="azioni-modulo">
+    <button type="submit" class="btn btn-primario btn-grande">
+      {{ 'Salva modifiche' if macchina else 'Crea modello' }}
+    </button>
+    <a href="{{ '/macchine/' ~ macchina.id if macchina else '/macchine' }}" class="btn btn-secondario btn-grande">Annulla</a>
+  </div>
+</form>
+
+{% if macchina %}
+  <div class="zona-pericolosa">
+    <h2>Elimina modello</h2>
+    <p>
+      Non cancella i movimenti già registrati: restano con i loro pezzi.
+      Rimuove solo la descrizione del modello.
+    </p>
+    <form method="post" action="/macchine/{{ macchina.id }}/elimina"
+          onsubmit="return confirm('Eliminare il modello {{ macchina.codice }}?')">
+      <button type="submit" class="btn btn-pericolo">Elimina {{ macchina.codice }}</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

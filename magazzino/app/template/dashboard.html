@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block titolo %}Dashboard &middot; {{ nome_app }}{% endblock %}
+
+{% block scripti %}
+<script src="/static/js/richiudibile.js?v={{ versione_static }}" defer></script>
+<script src="/static/js/dashboard.js?v={{ versione_static }}" defer></script>
+{% endblock %}
+
+{% macro tipo_etichetta(oggetto) %}
+  {% if not oggetto.e_assemblaggio %}
+    <span class="etichetta etichetta-parte">Ricambio</span>
+  {% elif oggetto.stoccato %}
+    <span class="etichetta etichetta-reale">Ass. reale</span>
+  {% else %}
+    <span class="etichetta etichetta-fantasma">Ass. fantasma</span>
+  {% endif %}
+{% endmacro %}
+
+{% block contenuto %}
+<h1 class="titolo-pagina">Dashboard</h1>
+
+<section class="sezione">
+  <div class="azioni-rapide">
+    <a href="/movimenti/scarico" class="azione-rapida azione-scarico">
+      <span class="azione-titolo">Scarico</span>
+      <span class="azione-sotto">prelievo e vendita</span>
+    </a>
+    <a href="/movimenti/carico" class="azione-rapida azione-carico">
+      <span class="azione-titolo">Carico</span>
+      <span class="azione-sotto">arrivi e resi</span>
+    </a>
+    <a href="/movimenti/montaggio" class="azione-rapida azione-montaggio">
+      <span class="azione-titolo">Montaggio</span>
+      <span class="azione-sotto">componi in casa</span>
+    </a>
+  </div>
+</section>
+
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Numeri di oggi</h2>
+    <a href="/storico" class="btn btn-secondario">Vedi lo storico</a>
+  </div>
+
+  <div class="riquadri">
+    <div class="riquadro">
+      <span class="riquadro-numero">{{ statistiche.artisti }}</span>
+      <span class="riquadro-etichetta">articoli in anagrafica</span>
+    </div>
+    <div class="riquadro">
+      <span class="riquadro-numero">{{ statistiche.movimenti_oggi }}</span>
+      <span class="riquadro-etichetta">movimenti oggi</span>
+    </div>
+    <div class="riquadro {{ 'riquadro-allarme' if statistiche.forzati_oggi else '' }}">
+      <span class="riquadro-numero">{{ statistiche.forzati_oggi }}</span>
+      <span class="riquadro-etichetta">in forzatura</span>
+    </div>
+    <div class="riquadro">
+      <span class="riquadro-numero">{{ statistiche.in_magazzino }}</span>
+      <span class="riquadro-etichetta">pezzi in magazzino</span>
+    </div>
+  </div>
+</section>
+
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Ultimi movimenti</h2>
+  </div>
+
+  {% if ultimi %}
+    <div class="tabella-contenitore">
+      <table class="tabella">
+        <thead>
+          <tr>
+            <th class="col-data">Quando</th>
+            <th class="col-tipo">Tipo</th>
+            <th>Contenuto</th>
+            <th class="col-riferimento">Riferimento</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for movimento in ultimi %}
+            <tr>
+              <td class="col-data">{{ movimento.data.strftime('%d/%m %H:%M') }}</td>
+              <td class="col-tipo">
+                <span class="etichetta etichetta-{{ movimento.tipo.value | lower }}">{{ movimento.etichetta_tipo }}</span>
+                {% if movimento.forzato %}
+                  <span class="etichetta etichetta-pericolo">forzato</span>
+                {% endif %}
+              </td>
+              <td>
+                {% for riga in movimento.righe if riga.riga_padre_id is none %}
+                  <a href="/oggetti/{{ riga.oggetto.id }}" class="mono link-codice">
+                    {{ riga.quantita }}&times; {{ riga.oggetto.codice }}
+                  </a>{{ ', ' if not loop.last }}
+                {% endfor %}
+              </td>
+              <td class="col-riferimento">{{ movimento.riferimento or '' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="testo-vuoto">
+      Ancora nessun movimento. Parti da uno <a href="/movimenti/carico">scarico</a> o da un
+      <a href="/movimenti/carico">carico</a>.
+    </p>
+  {% endif %}
+</section>
+
+{#
+  "Da sistemare" sta in fondo e parte chiuso: e' una lista di cose da
+  sistemare, non il lavoro del momento. Chi ha un allarme da guardare
+  aprira' il blocco con la freccia.
+#}
+{% if allarmi %}
+  <section class="sezione">
+    <button type="button" id="btn-allarmi" class="testa-richiudibile testa-richiudibile-titolo"
+            aria-expanded="false" aria-controls="zona-allarmi">
+      <span class="gruppo-testa">
+        <span class="testa-richiudibile-testo">Da sistemare</span>
+        <span class="conta-allarmi">{{ allarmi | length }}</span>
+      </span>
+      <span class="freccia" aria-hidden="true"></span>
+    </button>
+
+    <div id="zona-allarmi" class="corpo-richiudibile" hidden>
+      {% for gruppo in allarmi %}
+        <div class="avviso avviso-{{ gruppo.tipo }}">
+          <strong>{{ gruppo.titolo }}</strong>
+          <ul class="lista-allarmi">
+            {% for voce in gruppo.voci %}
+              <li>
+                {% if voce.url %}
+                  <a href="{{ voce.url }}">{{ voce.testo }}</a>
+                {% else %}
+                  {{ voce.testo }}
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <title>Foglio macchina {{ macchina.codice }}</title>
+  <link rel="stylesheet" href="/static/css/app.css?v={{ versione_static }}">
+</head>
+<body class="corpo-stampa">
+
+<header class="stampa-testa">
+  <div>
+    <h1>Foglio di prelievo macchina</h1>
+    <p class="stampa-oggetto">
+      {{ macchina.codice }} &middot; {{ macchina.descrizione }}
+    </p>
+  </div>
+  <div class="stampa-meta">
+    {% if azienda %}<p>{{ azienda }}</p>{% endif %}
+    <p>{{ data }}</p>
+  </div>
+</header>
+
+{% if macchina.note %}
+  <p class="stampa-piede">{{ macchina.note }}</p>
+{% endif %}
+
+<table class="tabella tabella-stampa">
+  <thead>
+    <tr>
+      <th class="col-qta">Per macchina</th>
+      <th class="col-codice">Codice</th>
+      <th>Descrizione</th>
+      <th class="col-qta">In magazzino</th>
+      <th class="col-contato">Preso</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for riga in verifica.righe %}
+      <tr>
+        <td class="col-qta mono">{{ riga.richiesto_per_macchina }}</td>
+        <td class="mono">{{ riga.oggetto.codice }}</td>
+        <td>{{ riga.oggetto.descrizione }}</td>
+        <td class="col-qta mono">{{ riga.disponibile }}</td>
+        <td class="col-contato">&nbsp;</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="testo-vuoto">Il modello non ha componenti.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p class="stampa-piede">
+  Documento generato da {{ nome_app }} il {{ data }}.
+  {% if verifica.mancanti %}
+    Mancano {{ verifica.mancanti|length }} pezzi: la macchina non e' completa.
+  {% else %}
+    Tutti i pezzi sono disponibili in magazzino.
+  {% endif %}
+</p>
+
+</body>
+</html>

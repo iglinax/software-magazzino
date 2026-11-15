@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titolo %}Giacenze stampabili &middot; {{ nome_app }}{% endblock %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <h1 class="titolo-pagina">Giacenze stampabili</h1>
+    <p class="sottotitolo">
+      Elenco da tenere in mano durante un inventario: la colonna &laquo;Contato&raquo;
+      resta vuota sulla carta e si compila a mano.
+    </p>
+  </div>
+  <div class="azioni-principali">
+    <a href="/report/giacenze" class="btn btn-secondario">A schermo</a>
+    <a href="/oggetti" class="btn btn-secondario">Anagrafica</a>
+  </div>
+</div>
+
+<p class="aiuto">
+  La finestra di stampa si apre su un foglio A4 pronto.
+</p>
+
+<p>
+  <button type="button" class="btn btn-primario btn-grande"
+          onclick="window.open('/report/giacenze/stampa', '_blank')">
+    Apri il foglio da stampare
+  </button>
+</p>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% if testo %}
+  <ul class="lista-risultati">
+    {% for candidato in candidati %}
+      {% set vietato = candidato.id in vietati %}
+      {% set presente = candidato.id in gia_presenti %}
+      <li class="riga-risultato {{ 'riga-disabilitata' if vietato }}">
+        <div class="riga-risultato-info">
+          <span class="mono risultato-codice">{{ candidato.codice }}</span>
+          <span class="risultato-descrizione">{{ candidato.descrizione }}</span>
+          {% if vietato %}
+            <span class="etichetta etichetta-pericolo">creerebbe un ciclo</span>
+          {% elif presente %}
+            <span class="etichetta etichetta-neutro">già presente: verrà sommato</span>
+          {% endif %}
+        </div>
+
+        {% if not vietato %}
+          <form hx-post="/oggetti/{{ padre.id }}/distinta/aggiungi"
+                hx-target="#tabella-distinta"
+                hx-swap="innerHTML"
+                hx-swap-oob="none"
+                class="riga-risultato-azione">
+            <input type="hidden" name="figlio_id" value="{{ candidato.id }}">
+            <input type="number" name="quantita" value="1" min="1" max="10000"
+                   class="input-quantita mono" aria-label="Quantita">
+            <button type="submit" class="btn-bottone">Aggiungi</button>
+          </form>
+        {% endif %}
+      </li>
+    {% else %}
+      <li class="testo-vuoto">Nessun articolo corrisponde a "{{ testo }}".</li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="testo-vuoto">
+    Scrivi almeno due lettere del codice o della descrizione per cercare un componente.
+  </p>
+{% endif %}

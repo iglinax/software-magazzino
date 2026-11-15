@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titolo %}Continua &middot; {{ nome_app }}{% endblock %}
+{% block contenuto %}
+<meta http-equiv="refresh" content="0; url={{ destinazione }}">
+<p><a href="{{ destinazione }}">Continua</a></p>
+{% endblock %}

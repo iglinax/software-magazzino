@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block titolo %}Storico movimenti &middot; {{ nome_app }}{% endblock %}
+
+{% macro righe_movimento(movimento) %}
+  {% set richieste = movimento.righe | selectattr('riga_padre_id', 'none') | list %}
+  {% for riga in richieste %}
+    {% set figli = movimento.righe | selectattr('riga_padre_id', 'equalto', riga.id) | list %}
+    <tr class="riga-richiesta">
+      <td class="col-qta mono {{ 'segno-positivo' if riga.quantita > 0 else 'segno-negativo' }}">
+        {{ riga.quantita }}
+      </td>
+      <td class="col-codice">
+        <a href="/oggetti/{{ riga.oggetto.id }}" class="link-codice mono">{{ riga.oggetto.codice }}</a>
+      </td>
+      <td>{{ riga.oggetto.descrizione }}</td>
+      <td class="col-effetto">richiesta</td>
+    </tr>
+    {% if figli and figli | length > 1 or (figli | length == 1 and figli[0].oggetto_id != riga.oggetto_id) %}
+      {% for figlio in figli %}
+        <tr class="riga-effetto">
+          <td class="col-qta mono {{ 'segno-positivo' if figlio.quantita > 0 else 'segno-negativo' }}">
+            {{ figlio.quantita }}
+          </td>
+          <td class="col-codice"><span class="mono">{{ figlio.oggetto.codice }}</span></td>
+          <td>{{ figlio.oggetto.descrizione }}</td>
+          <td class="col-effetto">scalato da {{ riga.oggetto.codice }}</td>
+        </tr>
+      {% endfor %}
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
+
+{% block contenuto %}
+<div class="riga-azioni">
+  <div>
+    <h1 class="titolo-pagina">Storico movimenti</h1>
+    <p class="sottotitolo">
+      {% if movimenti %}{{ movimenti | length }} documenti{% else %}Nessun movimento{% endif %}
+    </p>
+  </div>
+  <div class="azioni-principali">
+    <a href="/storico/stampa{{ '?' ~ filtri_query if filtri_query else '' }}"
+       target="_blank" class="btn btn-secondario">Stampa</a>
+    <a href="/" class="btn btn-secondario">Dashboard</a>
+  </div>
+</div>
+
+<form class="barra-ricerca" method="get" action="/storico">
+  <input type="date" name="data_da" value="{{ filtri.data_da }}" class="campo-filtro" aria-label="Dal giorno">
+  <input type="date" name="data_a" value="{{ filtri.data_a }}" class="campo-filtro" aria-label="Al giorno">
+  <input type="number" name="oggetto" value="{{ filtri.oggetto }}" class="campo-filtro"
+         placeholder="id articolo" min="1" aria-label="Codice articolo">
+  <select name="tipo" class="campo-filtro" aria-label="Tipo">
+    <option value="">Tutti i tipi</option>
+    <option value="CARICO" {% if filtri.tipo == 'CARICO' %}selected{% endif %}>Carico</option>
+    <option value="SCARICO" {% if filtri.tipo == 'SCARICO' %}selected{% endif %}>Scarico</option>
+    <option value="MONTAGGIO" {% if filtri.tipo == 'MONTAGGIO' %}selected{% endif %}>Montaggio</option>
+    <option value="GIUSTIFICAZIONE" {% if filtri.tipo == 'GIUSTIFICAZIONE' %}selected{% endif %}>Giustificazione</option>
+  </select>
+  <button type="submit" class="btn btn-primario">Filtra</button>
+  <a href="/storico" class="btn btn-secondario">Azzera</a>
+</form>
+
+{% if not movimenti %}
+  <div class="vuoto">
+    <h2>Nessun movimento in questo periodo</h2>
+    <p>Appena registri un carico o uno scarico lo troverai qui.</p>
+    <a href="/movimenti/scarico" class="btn btn-primario">Vai allo scarico</a>
+  </div>
+{% else %}
+  {% for movimento in movimenti %}
+    <section class="scheda documento {{ 'documento-forzato' if movimento.forzato }}">
+      <div class="documento-testa">
+        <div>
+          <span class="documento-numero">n. {{ movimento.id }}</span>
+          <span class="documento-data">{{ movimento.data.strftime('%d/%m/%Y %H:%M') }}</span>
+          <span class="etichetta etichetta-{{ movimento.tipo.value | lower }}">{{ movimento.etichetta_tipo }}</span>
+          {% if movimento.forzato %}
+            <span class="etichetta etichetta-pericolo">in forzatura</span>
+          {% endif %}
+          {% if movimento.storna_di %}
+            <span class="etichetta etichetta-neutro">storno del n. {{ movimento.storna_di }}</span>
+          {% endif %}
+          {% if movimento.causale %}
+            <span class="etichetta etichetta-neutro">
+              {{ 'materiale arrivato' if movimento.causale.value == 'ARRIVO_MERCE' else 'reso dal cliente' }}
+            </span>
+          {% endif %}
+          {% if movimento.riferimento %}
+            <span class="documento-riferimento">{{ movimento.riferimento }}</span>
+          {% endif %}
+        </div>
+
+        <div class="documento-azioni">
+          <button type="button" class="btn-bottone"
+                  onclick="document.getElementById('doc-{{ movimento.id }}').hidden = !document.getElementById('doc-{{ movimento.id }}').hidden">
+            Righe
+          </button>
+          {% if movimento.tipo.value in ('CARICO', 'SCARICO') %}
+            <form method="post" action="/movimenti/{{ movimento.id }}/storna"
+                  hx-post="/movimenti/{{ movimento.id }}/storna"
+                  onsubmit="return confirm('Annullare il movimento n. {{ movimento.id }}? Le giacenze tornano come erano.')">
+              <button type="submit" class="btn-bottone btn-bottone-pericolo">Annulla</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if movimento.note %}<p class="documento-note">{{ movimento.note }}</p>{% endif %}
+
+      <div id="doc-{{ movimento.id }}" class="documento-righe" hidden>
+        <div class="tabella-contenitore">
+          <table class="tabella">
+            <thead>
+              <tr>
+                <th class="col-qta">Qta'</th>
+                <th class="col-codice">Codice</th>
+                <th>Descrizione</th>
+                <th>Effetto</th>
+              </tr>
+            </thead>
+            <tbody>{{ righe_movimento(movimento) }}</tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  {% endfor %}
+{% endif %}
+{% endblock %}
