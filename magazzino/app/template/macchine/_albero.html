@@ -1,0 +1,48 @@
+{#
+  Albero dei pezzi che compongono una macchina.
+
+  Stesse convenzioni dell'albero di esplosione degli articoli: la radice e'
+  un <ul class="albero">, i figli sono <ul class="albero-figli"> e la
+  rientranza e' data dal padding inline, calcolato dalla profondita'.
+
+  La quantita' e' sempre "per una macchina": per sapere quanto serve in
+  totale si moltiplica per il numero di macchine richiesto.
+
+  Uso:
+      {% from "macchine/_albero.html" import albero_pezzi %}
+      {{ albero_pezzi(verifica.albero, quantita) }}
+#}
+
+{% macro albero_pezzi(nodi, quantita, stampata=False, profondita=0) %}
+  <ul class="{{ 'albero' if profondita == 0 else 'albero-figli' }}">
+    {% for nodo in nodi %}
+      {% set servono = nodo.quantita * quantita %}
+      {% set mancante = servono - nodo.disponibile %}
+      <li class="albero-nodo">
+        <div class="albero-riga" style="padding-left: {{ nodo.profondita * 18 }}px">
+          <span class="albero-quantita mono">{{ nodo.quantita }} &times;</span>
+          <span class="albero-codice mono">{{ nodo.oggetto.codice }}</span>
+          <span class="albero-descrizione">{{ nodo.oggetto.descrizione }}</span>
+
+          {% if stampata %}
+            <span class="albero-colonna"></span>
+          {% elif nodo.e_foglia %}
+            <span class="albero-giacenza mono" title="pezzi in magazzino">
+              {{ nodo.disponibile }}
+            </span>
+            <span class="albero-dopo mono {{ 'segno-negativo' if mancante > 0 else 'segno-positivo' }}"
+                  title="pezzi che restano in magazzino dopo lo scarico">
+              {{ nodo.disponibile - servono }}
+            </span>
+          {% endif %}
+        </div>
+
+        {% if nodo.figli %}
+          {{ albero_pezzi(nodo.figli, quantita, stampata, profondita + 1) }}
+        {% endif %}
+      </li>
+    {% else %}
+      <li class="testo-vuoto">Nessun pezzo da prendere.</li>
+    {% endfor %}
+  </ul>
+{% endmacro %}

@@ -68,6 +68,14 @@ class Movimento(Base):
     storna_di: Mapped[int | None] = mapped_column(
         ForeignKey("movimento.id", ondelete="SET NULL"), default=None
     )
+    # Se il movimento e' lo scarico di un modello di macchina, il modello da
+    # cui e' partito. Il riferimento testuale resta comunque scritto (si
+    # legge a occhio nello storico), ma il collegamento e' un dato vero: con
+    # quello si puo' chiedere "quante macchine di questo modello abbiamo
+    # consegnato?" senza andare a cercare una stringa.
+    macchina_id: Mapped[int | None] = mapped_column(
+        ForeignKey("macchina.id", ondelete="SET NULL"), default=None, index=True
+    )
 
     creato_il: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.current_timestamp()
@@ -78,6 +86,10 @@ class Movimento(Base):
         cascade="all, delete-orphan",
         order_by="MovimentoRiga.id",
     )
+
+    # Il modello di macchina, se il movimento ne deriva. La classe si indica
+    # per nome: i modelli non si importano fra loro (evita il ciclo).
+    macchina: Mapped["Macchina | None"] = relationship()  # noqa: F821
 
     @property
     def etichetta_tipo(self) -> str:

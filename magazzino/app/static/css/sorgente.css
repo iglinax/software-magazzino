@@ -1000,6 +1000,57 @@
     font-size: 14px;
   }
 
+  /* Colonne di stock: quante ce ne sono e quante restano dopo lo scarico.
+     Allineate con le righe dell'albero, per poterle confrontare a occhio. */
+
+  .albero-giacenza {
+    min-width: 96px;
+    text-align: right;
+    font-size: 13px;
+    color: #334155;
+  }
+
+  .albero-dopo {
+    min-width: 72px;
+    text-align: right;
+    font-size: 13px;
+  }
+
+  /* La casella da spuntare sul foglio stampato. */
+  .albero-colonna {
+    min-width: 72px;
+    border-left: 1px solid #cbd5e1;
+  }
+
+  /* La testata delle colonne: stessa struttura delle righe, cosi' le
+     intestazioni stanno sopra le colonne giuste. */
+  .albero-testa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #64748b;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .albero-testa .albero-descrizione {
+    font-size: 12px;
+  }
+
+  .albero-testa .albero-qta {
+    min-width: 52px;
+    font-size: 12px;
+  }
+
+  .albero-testa .albero-codice {
+    font-size: 12px;
+  }
+
   /* --- zona pericolosa ---------------------------------------------------- */
 
   .zona-pericolosa {
