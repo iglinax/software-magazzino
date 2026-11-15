@@ -393,16 +393,16 @@ foglio di prelievo stampato.
 Il software si aggiorna da GitHub. Sul PC server, quando vuoi portare la
 versione piu' recente:
 
-`at
+```
 script\aggiorna.bat
-`
+```
 
 Lo script, da solo:
 
 1. controlla che git e l'ambiente Python siano al posto;
 2. ferma il server;
-3. fa una copia di sicurezza del database in ackup\;
-4. scarica la nuova versione (git pull);
+3. fa una copia di sicurezza del database in `backup\`;
+4. scarica la nuova versione (`git pull`);
 5. reinstalla le dipendenze Python;
 6. allinea il database al codice nuovo (aggiunge le colonne nuove, senza
    toccare i dati);
@@ -410,13 +410,20 @@ Lo script, da solo:
 8. riavvia il server.
 
 Se i test non passano il server **non** viene riavviato e resta attiva la
-versione precedente: puoi comunque tornare indietro con un git pull
-annullato, ma di solito basta leggere il messaggio di errore.
+versione precedente: di solito basta leggere il messaggio di errore.
 
-Il database dati\magazzino.db non e' dentro GitHub (e' escluso dal
+Il database `dati\magazzino.db` non e' dentro GitHub (e' escluso dal
 controllo versione): gli aggiornamenti non sovrascrivono i tuoi dati.
-Le copie di sicurezza restano in ackup\ e vengono pulite da sole
+Le copie di sicurezza restano in `backup\` e vengono pulite da sole
 dopo 30 giorni.
+
+**Se lo script non parte**, il motivo di solito e' la policy di esecuzione
+di PowerShell. Il file `.bat` la aggira gia' da solo; se preferisci
+lanciare lo script a mano:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File script\aggiorna.ps1
+```
 
 ### Se il PC server non era una copia GitHub
 
@@ -424,23 +431,33 @@ La prima volta il PC server deve essere una copia del repository. Se
 l'hai installato copiando la cartella a mano, rifai l'installazione
 clonando:
 
-`at
-git clone <indirizzo-del-repository> SoftwareMagazzino
+```
+git clone https://github.com/iglinax/software-magazzino.git SoftwareMagazzino
 cd SoftwareMagazzino\magazzino
-`
+```
 
-Poi segui le sezioni 3 e 4 di questa guida (ambiente Python, .env,
+Il repository e' privato, quindi al primo clone chiede di accedere.
+Le opzioni sono due:
+
+- **GitHub CLI** (comodo): installalo con `winget install GitHub.cli`, poi
+  `gh auth login` e segui le istruzioni nel browser. Con il login fatto,
+  `git clone` funziona senza piu' chiedere nulla.
+- **Token personale**: su GitHub, *Settings > Developer settings >
+  Personal access tokens*, crea un token con permesso `repo`. Al clone
+  digita come nome utente il tuo e come password il token.
+
+Poi segui le sezioni 3 e 4 di questa guida (ambiente Python, `.env`,
 certificati). I file che restano fuori da GitHub e vanno rifatti sul posto
-sono: .venv\, dati\, certificati\ e .env.
+sono: `.venv\`, `dati\`, `certificati\` e `.env`.
 
 **Nota sui certificati:** se l'indirizzo IP del PC server cambia, i
 certificati HTTPS non valgono piu' e il telefono mostra avvisi di
-sicurezza. Rigenerali con script\prepara_certificati.bat (serve mkcert,
-installalo con winget install FiloSottile.mkcert).
+sicurezza. Rigenerali con `script\prepara_certificati.bat` (serve `mkcert`,
+installalo con `winget install FiloSottile.mkcert`).
 
 ### Se vuoi aggiornare in automatico
 
 Il comando si puo' anche lanciare senza passare dal PC: si puo' creare
-un'operazione pianificata di Windows che esegue script\aggiorna.bat
-una volta al giorno. Con il server fermo e spento per qualche ora,
-per esempio.
+un'operazione pianificata di Windows che esegue `script\aggiorna.bat`
+una volta al giorno. Conviene farla in una fascia in cui il server non
+serve, perche' durante l'aggiornamento resta fermo.
