@@ -344,6 +344,45 @@ def test_ricerca_componenti_esclude_se_stesso_e_antennati(client):
     assert "GRP-016" not in risposta_gruppo.text  # se stesso: escluso
 
 
+def test_ricerca_componenti_mostra_pulsante_aggiungi(client):
+    """issue #1: il pulsante Aggiungi spariva dalla pagina, non dal server.
+
+    Il form dei risultati portava hx-swap-oob="none": con htmx 2.0.4 un
+    elemento che ha hx-swap-oob viene estratto dal frammento di risposta e
+    scambiato fuori banda. Con valore "none" e senza un bersaglio con
+    quell'id, htmx toglie il form dal DOM senza inserirlo da nessuna parte:
+    il server restituiva il pulsante ma la pagina non lo mostrava mai.
+
+    La regola del template e' quindi: nessun hx-swap-oob sugli elementi che
+    sono parte normale dello scambio, e il pulsante Aggiungi deve stare
+    nella risposta della ricerca.
+    """
+    sessione = client.sessione
+    vite = crea_parte(sessione, "VIT-016C", giacenza=10)
+    telaio = crea_assemblaggio(sessione, "TEL-016C", componenti=[])
+    sessione.commit()
+
+    risposta = client.get(f"/oggetti/{telaio.id}/distinta/cerca", params={"q": "016C"})
+    assert risposta.status_code == 200
+    assert "VIT-016C" in risposta.text
+    assert "Aggiungi</button>" in risposta.text  # il pulsante esiste nella risposta
+    assert "hx-swap-oob" not in risposta.text  # e non viene sottratto dallo scambio
+
+
+def test_pulsante_aggiungi_anche_per_assemblaggio_fantasma(client):
+    """Il fantasma vuoto è esattamente il caso dell'issue: distinta vuota,
+    si cerca un ricambio e serve il pulsante per aggiungerlo."""
+    sessione = client.sessione
+    vite = crea_parte(sessione, "VIT-016D", giacenza=10)
+    fantasma = crea_assemblaggio(sessione, "FAN-016D", componenti=[], stoccato=False)
+    sessione.commit()
+
+    risposta = client.get(f"/oggetti/{fantasma.id}/distinta/cerca", params={"q": "016D"})
+    assert "FAN-016D" not in risposta.text  # se stesso: escluso
+    assert "Aggiungi</button>" in risposta.text
+    assert "hx-swap-oob" not in risposta.text
+
+
 # --- stampa -----------------------------------------------------------------
 
 

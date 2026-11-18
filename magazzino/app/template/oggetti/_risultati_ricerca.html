@@ -18,7 +18,6 @@
           <form hx-post="/oggetti/{{ padre.id }}/distinta/aggiungi"
                 hx-target="#tabella-distinta"
                 hx-swap="innerHTML"
-                hx-swap-oob="none"
                 class="riga-risultato-azione">
             <input type="hidden" name="figlio_id" value="{{ candidato.id }}">
             <input type="number" name="quantita" value="1" min="1" max="10000"
