@@ -45,6 +45,8 @@ class DatiOggetto(BaseModel):
     descrizione_lunga: str = Form("")
     stoccato: bool = Form(False)
     scorta_minima: str = Form("")
+    prezzo: str = Form("")
+    fornitore: str = Form("")
     note: str = Form("")
 
     def tipo_valido(self) -> TipoOggetto:
@@ -157,6 +159,8 @@ def crea_oggetto(richiesta: Request, dati: FormDati, sessione: Session = Depends
         descrizione_lunga=dati.descrizione_lunga.strip() or None,
         stoccato=dati.stoccato,
         scorta_minima=_scorta(dati.scorta_minima),
+        prezzo=_prezzo(dati.prezzo),
+        fornitore=dati.fornitore.strip() or None,
         note=dati.note.strip() or None,
         giacenza=0,
     )
@@ -214,6 +218,8 @@ def modifica_oggetto(
     oggetto.descrizione_lunga = dati.descrizione_lunga.strip() or None
     oggetto.stoccato = dati.stoccato
     oggetto.scorta_minima = _scorta(dati.scorta_minima)
+    oggetto.prezzo = _prezzo(dati.prezzo)
+    oggetto.fornitore = dati.fornitore.strip() or None
     oggetto.note = dati.note.strip() or None
 
     return RedirectResponse(f"/oggetti/{oggetto.id}", status_code=303)
@@ -511,6 +517,8 @@ def _da_oggetto(oggetto: Oggetto) -> DatiOggetto:
         descrizione_lunga=oggetto.descrizione_lunga or "",
         stoccato=oggetto.stoccato,
         scorta_minima="" if oggetto.scorta_minima is None else str(oggetto.scorta_minima),
+        prezzo="" if oggetto.prezzo is None else str(oggetto.prezzo),
+        fornitore=oggetto.fornitore or "",
         note=oggetto.note or "",
     )
 
@@ -518,6 +526,13 @@ def _da_oggetto(oggetto: Oggetto) -> DatiOggetto:
 def _scorta(valore: str) -> int | None:
     valore = valore.strip()
     return int(valore) if valore else None
+
+
+def _prezzo(valore: str) -> float | None:
+    valore = valore.strip().replace(",", ".")
+    if not valore:
+        return None
+    return float(valore)
 
 
 def _valida(dati: DatiOggetto, sessione: Session, *, ignora_id: int | None = None) -> dict[str, str]:
@@ -554,5 +569,15 @@ def _valida(dati: DatiOggetto, sessione: Session, *, ignora_id: int | None = Non
                 raise ValueError
         except ValueError:
             errori["scorta_minima"] = "La scorta minima deve essere un numero intero positivo."
+
+    if dati.prezzo.strip():
+        try:
+            if float(dati.prezzo.strip().replace(",", ".")) < 0:
+                raise ValueError
+        except ValueError:
+            errori["prezzo"] = "Il prezzo deve essere un numero positivo."
+
+    if dati.fornitore.strip() and len(dati.fornitore.strip()) > 255:
+        errori["fornitore"] = "Il fornitore è troppo lungo (massimo 255 caratteri)."
 
     return errori

@@ -101,6 +101,20 @@
       </div>
     {% endif %}
 
+    {% if oggetto.prezzo is not none %}
+      <div class="cella-scheda">
+        <span class="etichetta-scheda">Prezzo unitario</span>
+        <span class="valore-scheda mono">{{ "%.2f"|format(oggetto.prezzo) }} &euro;</span>
+      </div>
+    {% endif %}
+
+    {% if oggetto.fornitore %}
+      <div class="cella-scheda">
+        <span class="etichetta-scheda">Fornitore</span>
+        <span class="valore-scheda">{{ oggetto.fornitore }}</span>
+      </div>
+    {% endif %}
+
     {% if oggetto.descrizione_lunga %}
       <div class="cella-scheda cella-larga">
         <span class="etichetta-scheda">Descrizione estesa</span>

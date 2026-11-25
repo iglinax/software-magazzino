@@ -177,6 +177,8 @@ Un'unica tabella per entrambi i tipi semplifica ricerca, scansione e movimenti.
 | `attivo` | bool | Se `false` non compare nei picking ma resta nella storia |
 | `giacenza` | int | Materializzata, aggiornata in transazione. Vedi § 3.4 |
 | `scorta_minima` | int NULL | Per gli alert di dashboard (facoltativo) |
+| `prezzo` | float NULL | Prezzo unitario di riferimento dell'articolo (facoltativo) |
+| `fornitore` | text NULL | Nome del fornitore abituale (facoltativo) |
 | `note` | text NULL | |
 | `creato_il` / `aggiornato_il` | datetime | |
 

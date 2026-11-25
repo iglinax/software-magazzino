@@ -34,6 +34,7 @@
         <th class="col-barcode">Codice a barre</th>
         <th class="col-qta">Giacenza</th>
         <th class="col-qta">Disponibile</th>
+        <th class="col-qta">Prezzo</th>
       </tr>
     </thead>
     <tbody>
@@ -70,9 +71,12 @@
               <span class="testo-vuoto-inline">&mdash;</span>
             {% endif %}
           </td>
+          <td class="col-qta mono">
+            {% if oggetto.prezzo is not none %}{{ "%.2f"|format(oggetto.prezzo) }} &euro;{% else %}&mdash;{% endif %}
+          </td>
         </tr>
       {% else %}
-        <tr><td colspan="6" class="testo-vuoto">Nessun articolo in anagrafica.</td></tr>
+        <tr><td colspan="7" class="testo-vuoto">Nessun articolo in anagrafica.</td></tr>
       {% endfor %}
     </tbody>
   </table>

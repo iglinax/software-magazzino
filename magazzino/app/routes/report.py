@@ -249,7 +249,7 @@ def report_giacenze_csv(
     oggetti = list(sessione.scalars(stmt))
     disponibilita = disponibilita_bulk(sessione, oggetti)
 
-    righe = ["codice;descrizione;tipo;barcode;giacenza;disponibilita;componente_limitante"]
+    righe = ["codice;descrizione;tipo;barcode;giacenza;disponibilita;componente_limitante;prezzo"]
     for oggetto in oggetti:
         disp = disponibilita.get(oggetto.id)
         righe.append(
@@ -262,6 +262,7 @@ def report_giacenze_csv(
                 str(oggetto.giacenza),
                 str(disp.quantita if disp else ""),
                 _csv(disp.limitante.codice if disp and disp.limitante else ""),
+                 "" if oggetto.prezzo is None else str(oggetto.prezzo),
             ]
             )
         )

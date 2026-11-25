@@ -10,7 +10,7 @@ from __future__ import annotations
 import enum
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Enum, Integer, String, Text, func
+from sqlalchemy import Boolean, DateTime, Enum, Float, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -45,6 +45,8 @@ class Oggetto(Base):
     # movimento. Sugli assemblaggi fantasma non viene mai usata.
     giacenza: Mapped[int] = mapped_column(Integer, default=0)
     scorta_minima: Mapped[int | None] = mapped_column(Integer, default=None)
+    prezzo: Mapped[float | None] = mapped_column(Float, default=None)
+    fornitore: Mapped[str | None] = mapped_column(String(255), default=None)
 
     note: Mapped[str | None] = mapped_column(Text, default=None)
 
