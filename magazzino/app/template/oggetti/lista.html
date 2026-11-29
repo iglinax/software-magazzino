@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block titolo %}Articoli &middot; {{ nome_app }}{% endblock %}
+{% block titolo %}Anagrafica &middot; {{ nome_app }}{% endblock %}
 
 {% macro riga_giacenza(oggetto, disp) %}
   {% if oggetto.e_fantasma %}
@@ -32,7 +32,7 @@
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
-    <h1 class="titolo-pagina">Articoli</h1>
+    <h1 class="titolo-pagina">Anagrafica</h1>
     <p class="sottotitolo">
       {{ oggetti|length }} {% if oggetti|length == 1 %}articolo{% else %}articoli{% endif %}
     </p>

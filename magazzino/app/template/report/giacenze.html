@@ -32,6 +32,7 @@
         <th>Descrizione</th>
         <th class="col-tipo">Tipo</th>
         <th class="col-barcode">Codice a barre</th>
+        <th class="col-fornitore">Fornitore</th>
         <th class="col-qta">Giacenza</th>
         <th class="col-qta">Disponibile</th>
         <th class="col-qta">Prezzo</th>
@@ -55,6 +56,7 @@
           </td>
           <td class="col-tipo">{{ tipo_etichetta(oggetto) }}</td>
           <td class="col-barcode mono">{{ oggetto.barcode or '' }}</td>
+          <td class="col-fornitore">{{ (oggetto.fornitore[:24] ~ '…') if oggetto.fornitore and oggetto.fornitore|length > 24 else (oggetto.fornitore or '—') }}</td>
           <td class="col-qta">
             {% if oggetto.e_fantasma %}<span class="testo-vuoto-inline">&mdash;</span>
             {% elif oggetto.giacenza < 0 %}<span class="pill pill-negativo">{{ oggetto.giacenza }}</span>
@@ -76,7 +78,7 @@
           </td>
         </tr>
       {% else %}
-        <tr><td colspan="7" class="testo-vuoto">Nessun articolo in anagrafica.</td></tr>
+        <tr><td colspan="8" class="testo-vuoto">Nessun articolo in anagrafica.</td></tr>
       {% endfor %}
     </tbody>
   </table>

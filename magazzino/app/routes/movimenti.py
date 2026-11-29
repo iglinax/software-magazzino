@@ -252,6 +252,20 @@ def storna(
     )
 
 
+@router.post("/movimenti/{movimento_id}/rimuovi-forzatura", include_in_schema=False)
+def rimuovi_forzatura(
+    movimento_id: int,
+    richiesta: Request,
+    sessione: Session = Depends(get_sessione),
+):
+    movimento = sessione.get(Movimento, movimento_id)
+    if movimento is None:
+        raise HTTPException(404, "Movimento non trovato.")
+    movimento.forzato = False
+    sessione.flush()
+    return RedirectResponse("/storico", status_code=303)
+
+
 @router.get("/storico/stampa", include_in_schema=False)
 def stampa_storico(
     richiesta: Request,

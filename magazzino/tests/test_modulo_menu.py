@@ -163,7 +163,7 @@ const nelMenu = voci(bloccoMenu);
   }
 
   // 5. dentro il menu ci sono le altre
-  for (const voce of ['Storico', 'Articoli', 'Macchine', 'Diagnosi']) {
+  for (const voce of ['Storico', 'Anagrafica', 'Macchine', 'Diagnosi']) {
     if (!nelMenu.includes(voce)) esci('nel menu manca "' + voce + '"');
   }
   if (nelMenu.includes('Dashboard')) {

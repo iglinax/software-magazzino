@@ -134,17 +134,9 @@
     gap: 10px;
   }
 
-  .marchio-sigla {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 6px;
-    background-color: var(--accento);
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.5px;
+  .marchio-logo {
+    flex: 0 0 auto;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
   }
 
   .marchio-testo {
@@ -197,7 +189,8 @@
     cursor: pointer;
   }
   .nav-pulsante[aria-expanded="true"] {
-    background-color: #1e293b;
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
   }
 
   /* le tre linee dell'icona, disegnate coi bordi */
@@ -563,6 +556,13 @@
   .col-barcode {
     width: 200px;
   }
+  .col-fornitore {
+    width: 160px;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .col-azioni {
     width: 1%;
     white-space: nowrap;
@@ -634,6 +634,12 @@
     background-color: #fee2e2;
     color: #991b1b;
     border: 1px solid #fca5a5;
+  }
+
+  .etichetta-forzato {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
   }
 
   .pill {

@@ -29,7 +29,7 @@ class Impostazioni(BaseSettings):
         extra="ignore",
     )
 
-    nome_app: str = "Gestione Magazzino"
+    nome_app: str = "PartFlow"
 
     # Rete: 0.0.0.0 rende il server raggiungibile dagli altri dispositivi.
     host: str = "0.0.0.0"
@@ -51,6 +51,13 @@ class Impostazioni(BaseSettings):
     # Dati che compaiono nelle stampe.
     nome_azienda: str = ""
     indirizzo_azienda: str = ""
+
+    # Hash PBKDF2 della password della pagina Diagnostica (non in chiaro).
+    # Formato: "salt_base64:hash_base64". Cambiare il valore per cambiare
+    # password (generare con hashlib.pbkdf2_hmac).
+    diagnostica_password_hash: str = (
+        "OFMKse7wzq8oZ0ojzyBv3Q==:ZmRnsO4Ax6DLHgii3idyYSKAqXlQrXYpUKlhYWhWHHA="
+    )
 
     @property
     def percorso_db_assoluto(self) -> Path:

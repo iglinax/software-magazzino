@@ -296,9 +296,9 @@ Poi, per averla sempre a portata di mano:
 Questa è la verifica che conta.
 
 1. Apri l'app dal telefono.
-2. Vai in **Articoli** e crea un articolo di prova, compilando il campo
+2. Vai in **Anagrafica** e crea un articolo di prova, compilando il campo
    *Codice a barre*.
-3. Nella schermata Articoli dovresti vedere l'indicatore **HTTPS** in alto a
+3. Nella schermata Anagrafica dovresti vedere l'indicatore **HTTPS** in alto a
    destra. Se dice "HTTP — fotocamera spenta", il server non sta usando i
    certificati.
 4. Il pulsante di scansione con la fotocamera sarà attivo nella Fase 1: in

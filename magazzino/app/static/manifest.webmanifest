@@ -1,20 +1,20 @@
 {
-  "name": "Gestione Magazzino",
-  "short_name": "Magazzino",
-  "description": "Gestione magazzino, ricambi e sotto assemblaggi",
+  "name": "PartFlow",
+  "short_name": "PartFlow",
+  "description": "Magazzino ricambi e sotto assemblaggi",
   "start_url": "/oggetti",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#0f172a",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
   "lang": "it",
   "icons": [
     {
-      "src": "/static/icona.svg",
+      "src": "/static/icona.svg?v=2",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

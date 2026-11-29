@@ -76,7 +76,7 @@
           <span class="documento-data">{{ movimento.data.strftime('%d/%m/%Y %H:%M') }}</span>
           <span class="etichetta etichetta-{{ movimento.tipo.value | lower }}">{{ movimento.etichetta_tipo }}</span>
           {% if movimento.forzato %}
-            <span class="etichetta etichetta-pericolo">in forzatura</span>
+            <span class="etichetta etichetta-forzato">Forzato</span>
           {% endif %}
           {% if movimento.storna_di %}
             <span class="etichetta etichetta-neutro">storno del n. {{ movimento.storna_di }}</span>
@@ -101,6 +101,12 @@
                   hx-post="/movimenti/{{ movimento.id }}/storna"
                   onsubmit="return confirm('Annullare il movimento n. {{ movimento.id }}? Le giacenze tornano come erano.')">
               <button type="submit" class="btn-bottone btn-bottone-pericolo">Annulla</button>
+            </form>
+          {% endif %}
+          {% if movimento.forzato %}
+            <form method="post" action="/movimenti/{{ movimento.id }}/rimuovi-forzatura"
+                  onsubmit="return confirm('Rimuovere il flag Forzato dal movimento n. {{ movimento.id }}?')">
+              <button type="submit" class="btn-bottone">Rimuovi Forzato</button>
             </form>
           {% endif %}
         </div>

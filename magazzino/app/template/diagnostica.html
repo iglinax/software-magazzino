@@ -2,6 +2,29 @@
 {% block titolo %}Diagnosi fotocamera &middot; {{ nome_app }}{% endblock %}
 
 {% block contenuto %}
+{% if not autenticato %}
+  <div class="riga-azioni">
+    <div>
+      <h1 class="titolo-pagina">Area riservata</h1>
+      <p class="sottotitolo">Inserisci la password per accedere alla diagnostica e agli strumenti power-user.</p>
+    </div>
+    <a href="/oggetti" class="btn btn-secondario">Torna all'anagrafica</a>
+  </div>
+
+  {% if messaggio %}
+    <div class="avviso {% if tipo_messaggio == 'errore' %}avviso-errore{% else %}avviso-info{% endif %}">{{ messaggio }}</div>
+  {% endif %}
+
+  <form method="post" action="/diagnostica/sblocca" class="modulo scheda" style="max-width: 420px;">
+    <div class="campo">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password">
+    </div>
+    <div class="azioni-modulo">
+      <button type="submit" class="btn btn-primario">Sblocca</button>
+    </div>
+  </form>
+{% else %}
 <div class="riga-azioni">
   <div>
     <h1 class="titolo-pagina">Prova fotocamera e codici a barre</h1>
@@ -10,8 +33,12 @@
       fotocamera e la lettura dei codici funzionino su questo dispositivo.
     </p>
   </div>
-  <a href="/oggetti" class="btn btn-secondario">Torna agli articoli</a>
+  <a href="/oggetti" class="btn btn-secondario">Torna all'anagrafica</a>
 </div>
+
+{% if messaggio %}
+  <div class="avviso {% if tipo_messaggio == 'errore' %}avviso-errore{% elif tipo_messaggio == 'ok' %}avviso-ok{% else %}avviso-info{% endif %}">{{ messaggio }}</div>
+{% endif %}
 
 <!--
   I dati della riga diagnostica arrivano al browser senza round-trip: sono
@@ -90,10 +117,56 @@
     </tbody>
   </table>
 </div>
+
+<section class="sezione">
+  <div class="sezione-testa">
+    <h2>Strumenti power-user</h2>
+    <form method="post" action="/diagnostica/blocca" style="display:inline;">
+      <button type="submit" class="btn btn-secondario">Blocca</button>
+    </form>
+  </div>
+
+  <div class="azioni-rapide" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+    <form method="post" action="/diagnostica/azione/integrita">
+      <button type="submit" class="btn btn-secondario btn-grande" style="width:100%;">Verifica integrita' DB</button>
+    </form>
+    <form method="post" action="/diagnostica/azione/ricalcola">
+      <button type="submit" class="btn btn-secondario btn-grande" style="width:100%;">Ricalcola giacenze</button>
+    </form>
+    <form method="post" action="/diagnostica/azione/vacuum">
+      <button type="submit" class="btn btn-secondario btn-grande" style="width:100%;">Ottimizza database (VACUUM)</button>
+    </form>
+    <form method="post" action="/diagnostica/azione/backup">
+      <button type="submit" class="btn btn-secondario btn-grande" style="width:100%;">Backup database</button>
+    </form>
+    <form method="post" action="/diagnostica/azione/aggiorna">
+      <button type="submit" class="btn btn-primario btn-grande" style="width:100%;">Aggiorna da GitHub</button>
+    </form>
+    <form method="post" action="/diagnostica/azione/riavvia">
+      <button type="submit" class="btn btn-pericolo btn-grande" style="width:100%;">Riavvia server</button>
+    </form>
+  </div>
+
+  <div class="scheda" style="margin-top: 16px;">
+    <h3>Azzera database (distruttivo)</h3>
+    <p class="aiuto">Cancella tutti i dati e ricrea lo schema vuoto. Digita AZZERA per confermare.</p>
+    <form method="post" action="/diagnostica/azione/azzera" class="riga-compatta">
+      <input type="text" name="conferma" class="campo-ricerca mono" placeholder="AZZERA" required>
+      <button type="submit" class="btn btn-pericolo">Azzera</button>
+    </form>
+  </div>
+
+  <p class="testo-vuoto" style="font-size: 12px;">
+    Commit: {{ git_commit }} &middot; DB: {{ percorso_db }} &middot; Python {{ versione_python }}
+  </p>
+</section>
+{% endif %}
 {% endblock %}
 
 {% block scripti %}
+{% if autenticato %}
 <script src="/static/js/zxing.min.js?v={{ versione_static }}" defer></script>
 <script src="/static/js/lettore-barcode.js?v={{ versione_static }}" defer></script>
 <script src="/static/js/diagnostica.js?v={{ versione_static }}" defer></script>
+{% endif %}
 {% endblock %}

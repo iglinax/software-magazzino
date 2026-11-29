@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block titolo %}{{ nome_app }}{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/app.css?v={{ versione_static }}">
-  <link rel="manifest" href="/static/manifest.webmanifest">
-  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="/static/manifest.webmanifest?v={{ versione_static }}">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-title" content="PartFlow">
   {% if protocollo_https %}
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,10 +23,19 @@
 <header class="intestazione">
   <div class="intestazione-inner">
     <div class="marchio">
-      <span class="marchio-sigla">MG</span>
+      <svg class="marchio-logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <defs>
+          <linearGradient id="pf-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#4f46e5"/>
+            <stop offset="100%" stop-color="#0f766e"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#pf-grad)"/>
+        <path d="M9 11h14M9 16h10M9 21h6" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="23" cy="21" r="3" fill="#ffffff"/>
+      </svg>
       <span class="marchio-testo">
         <strong>{{ nome_app }}</strong>
-        <small>Fase 1 &middot; movimenti e anagrafica</small>
       </span>
     </div>
 
@@ -43,16 +53,13 @@
         </button>
         <div id="menu-navigazione" class="menu-navigazione" hidden>
           <a href="/storico" class="nav-voce">Storico</a>
-          <a href="/oggetti" class="nav-voce">Articoli</a>
+          <a href="/oggetti" class="nav-voce">Anagrafica</a>
           <a href="/macchine" class="nav-voce">Macchine</a>
           <a href="/diagnostica" class="nav-voce">Diagnosi</a>
         </div>
       </div>
     </nav>
 
-    <div class="indicatore-https" title="{{ 'HTTPS attivo: fotocamera abilitata' if protocollo_https else 'HTTP: la fotocamera NON funzionera dal telefono' }}">
-      {% if protocollo_https %}HTTPS{% else %}HTTP &mdash; fotocamera spenta{% endif %}
-    </div>
   </div>
 </header>
 

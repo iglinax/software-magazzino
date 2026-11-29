@@ -43,8 +43,13 @@ def _client() -> TestClient:
     return TestClient(app)
 
 
+def _login(c):
+    return c.post("/diagnostica/sblocca", data={"password": "iglina91"}, follow_redirects=False)
+
+
 def test_diagnostica_risponde():
     with _client() as c:
+        _login(c)
         risposta = c.get("/diagnostica")
     assert risposta.status_code == 200
     assert "Prova fotocamera" in risposta.text
@@ -57,6 +62,7 @@ def test_diagnostica_carica_il_lettore_e_il_fallback():
     codici e il problema si vede solo in magazzino.
     """
     with _client() as c:
+        _login(c)
         testo = c.get("/diagnostica").text
 
     assert "/static/js/zxing.min.js" in testo
@@ -73,6 +79,7 @@ def test_diagnostica_dichiara_lo_stato_https():
     from app.config import Impostazioni
 
     with _client() as c:
+        _login(c)
         testo = c.get("/diagnostica").text
 
     # Nel test non ci sono certificati sul percorso di default, quindi
