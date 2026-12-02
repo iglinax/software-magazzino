@@ -8,16 +8,24 @@ smentirebbe se stessa.
 
 from __future__ import annotations
 
+import json
+import tempfile
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.config import impostazioni
 from app.database import Base, get_sessione
 from app.main import app
 
 
 def _client() -> TestClient:
+    # Isola il file locale della password di diagnostica dai test.
+    tmp = tempfile.mkdtemp()
+    impostazioni.diagnostica_password_file = Path(tmp) / "diagnostica_password.json"
     engine = create_engine(
         "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
     )
@@ -43,8 +51,17 @@ def _client() -> TestClient:
     return TestClient(app)
 
 
-def _login(c):
-    return c.post("/diagnostica/sblocca", data={"password": "iglina91"}, follow_redirects=False)
+def _imposta_password(c, password="password-test"):
+    return c.post(
+        "/diagnostica/imposta-password",
+        data={"nuova_password": password},
+        follow_redirects=False,
+    )
+
+
+def _login(c, password="password-test"):
+    _imposta_password(c, password)
+    return c.post("/diagnostica/sblocca", data={"password": password}, follow_redirects=False)
 
 
 def test_diagnostica_risponde():
@@ -94,3 +111,41 @@ def test_esci_rimanda_alla_anagrafica():
         risposta = c.get("/diagnostica/esci", follow_redirects=False)
     assert risposta.status_code == 303
     assert risposta.headers["location"] == "/oggetti"
+
+
+def test_diagnostica_senza_password_accessibile():
+    with _client() as c:
+        risposta = c.get("/diagnostica")
+    assert risposta.status_code == 200
+    assert "Prova fotocamera" in risposta.text
+    assert "Sblocca" not in risposta.text
+
+
+def test_impostare_password_salva_hash_non_chiaro_e_richiede_sblocco():
+    with _client() as c:
+        _imposta_password(c, "mia-password-locale")
+        percorso = impostazioni.diagnostica_password_file_assoluto
+        assert percorso.is_file()
+        contenuto = json.loads(percorso.read_text(encoding="utf-8"))
+        assert contenuto["salt_b64"]
+        assert contenuto["hash_b64"]
+        assert "mia-password-locale" not in percorso.read_text(encoding="utf-8")
+
+        # Dopo aver impostato la password, aprire la pagina richiede il sblocco.
+        nuovo = _client()
+        with nuovo as c2:
+            # riusa lo stesso file locale appena creato
+            impostazioni.diagnostica_password_file = percorso
+            bloccata = c2.get("/diagnostica")
+            assert bloccata.status_code == 200
+            assert "Sblocca" in bloccata.text
+            assert "Prova fotocamera" not in bloccata.text
+
+            sblocca = c2.post(
+                "/diagnostica/sblocca",
+                data={"password": "mia-password-locale"},
+                follow_redirects=False,
+            )
+            assert sblocca.status_code == 303
+            sbloccata = c2.get("/diagnostica")
+            assert "Prova fotocamera" in sbloccata.text

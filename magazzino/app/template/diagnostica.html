@@ -120,6 +120,23 @@
 
 <section class="sezione">
   <div class="sezione-testa">
+    <h2>Protezione accesso</h2>
+  </div>
+  <p class="aiuto">
+    Scegli una password per proteggere questa pagina. Viene salvata in
+    questa installazione locale, non nel repository: non la inviamo a GitHub
+    e non la salviamo in chiaro. Senza password impostata la pagina resta
+    accessibile.
+    {% if protetta %}Per ora la pagina richiede password.{% else %}Per ora la pagina e' aperta.{% endif %}
+  </p>
+  <form method="post" action="/diagnostica/imposta-password" class="riga-compatta" style="max-width: 460px;">
+    <input type="password" name="nuova_password" class="campo-ricerca" placeholder="Scegli una password" autocomplete="new-password" required>
+    <button type="submit" class="btn btn-primario">{% if protetta %}Cambia password{% else %}Imposta password{% endif %}</button>
+  </form>
+</section>
+
+<section class="sezione">
+  <div class="sezione-testa">
     <h2>Strumenti power-user</h2>
     <form method="post" action="/diagnostica/blocca" style="display:inline;">
       <button type="submit" class="btn btn-secondario">Blocca</button>

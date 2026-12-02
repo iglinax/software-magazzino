@@ -1,12 +1,16 @@
 """Pagina di diagnosi e strumenti power-user.
 
-La pagina e' protetta da password (hash PBKDF2 in config, mai in chiaro).
+La pagina e' protetta da password se si sceglie di impostarne una. La password
+non e' hardcoded nel repository: si sceglie dalla pagina e viene salvato solo
+un hash PBKDF2 in un file locale non versionato. Senza password impostata la
+pagina resta accessibile.
 """
 
 from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import os
 import secrets
 import shutil
@@ -31,8 +35,30 @@ router = APIRouter()
 _sessioni_valide: set[str] = set()
 
 
+def _hash_password_atteso() -> str | None:
+    """Legge 'salt_b64:hash_b64' dal file locale, oppure None."""
+    percorso = impostazioni.diagnostica_password_file_assoluto
+    if not percorso.is_file():
+        return None
+    try:
+        dati = json.loads(percorso.read_text(encoding="utf-8"))
+        salt_b64 = dati["salt_b64"]
+        hash_b64 = dati["hash_b64"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not salt_b64 or not hash_b64:
+        return None
+    return f"{salt_b64}:{hash_b64}"
+
+
+def _password_impostata() -> bool:
+    return _hash_password_atteso() is not None
+
+
 def _verifica_password(password: str) -> bool:
-    valore = impostazioni.diagnostica_password_hash
+    valore = _hash_password_atteso()
+    if not valore:
+        return False
     try:
         salt_b64, hash_b64 = valore.split(":", 1)
         salt = base64.b64decode(salt_b64)
@@ -44,8 +70,27 @@ def _verifica_password(password: str) -> bool:
 
 
 def _autenticato(richiesta: Request) -> bool:
+    if not _password_impostata():
+        return True
     token = richiesta.cookies.get("diag_token")
     return bool(token and token in _sessioni_valide)
+
+
+def _salva_password(password: str) -> None:
+    """Salva salt + hash PBKDF2, mai la password in chiaro."""
+    salt = secrets.token_bytes(16)
+    hash_b64 = base64.b64encode(
+        hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 200000)
+    ).decode("ascii")
+    contenuto = {
+        "salt_b64": base64.b64encode(salt).decode("ascii"),
+        "hash_b64": hash_b64,
+    }
+    percorso = impostazioni.diagnostica_password_file_assoluto
+    percorso.parent.mkdir(parents=True, exist_ok=True)
+    temporaneo = percorso.with_suffix(percorso.suffix + ".tmp")
+    temporaneo.write_text(json.dumps(contenuto), encoding="utf-8")
+    temporaneo.replace(percorso)
 
 
 def _redirect(msg: str, tipo: str = "info") -> RedirectResponse:
@@ -95,6 +140,7 @@ def diagnostica(
             else "nessuno"
         ),
         "autenticato": autenticato,
+        "protetta": _password_impostata(),
         "messaggio": msg,
         "tipo_messaggio": tipo,
         "git_commit": _git_commit(),
@@ -123,6 +169,20 @@ def _richiede_auth(richiesta: Request) -> RedirectResponse | None:
     if _autenticato(richiesta):
         return None
     return RedirectResponse("/diagnostica", status_code=303)
+
+
+@router.post("/diagnostica/imposta-password")
+def imposta_password(richiesta: Request, nuova_password: str = Form(...)):
+    # Se la diagnostica e' gia' protetta, cambiare password richiede il sblocco.
+    if (r := _richiede_auth(richiesta)):
+        return r
+    if not nuova_password.strip():
+        return _redirect("Scegli una password non vuota.", "errore")
+    _salva_password(nuova_password)
+    _sessioni_valide.clear()
+    risposta = RedirectResponse("/diagnostica", status_code=303)
+    risposta.delete_cookie("diag_token")
+    return risposta
 
 
 @router.post("/diagnostica/azione/integrita")

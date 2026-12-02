@@ -1,0 +1,56 @@
+LICENZA PROPRIETARIA — USO RISERVATO
+
+Copyright (c) 2026 iglinax. Tutti i diritti riservati.
+
+Il codice sorgente di questo repository è reso pubblicamente visibile a scopo
+informativo. La sola pubblicazione del codice non concede ad alcun soggetto il
+diritto di utilizzarlo.
+
+---
+
+LICENZA CONCESSA
+
+È concesso l'uso del software, senza limiti di tempo, esclusivamente a:
+
+  - l'autore e titolare del copyright (di seguito "Titolare");
+  - la singola installazione operativa gestita dal Titolare sul PC server
+    della propria azienda (di seguito "Installazione Autorizzata").
+
+L'Installazione Autorizzata comprende l'esecuzione del software sul PC server
+aziendale e l'accesso da parte degli utenti autorizzati dal Titolare dentro
+tale installazione (per esempio i telefoni usati in magazzino).
+
+---
+
+DIVIETI
+
+A tutti gli altri soggetti è vietato, senza previa autorizzazione scritta del
+Titolare:
+
+  - usare il software in qualunque forma;
+  - copiare, modificare, adattare, tradurre, decompilare o creare opere
+    derivate;
+  - distribuire, vendere, noleggiare, sublicenziare o comunque mettere a
+    disposizione il software;
+  - rimuovere o alterare la presente licenza.
+
+I dati del magazzino (cartella `dati/`, database e backup) non fanno parte del
+repository e restano di proprietà del Titolare.
+
+---
+
+ESCLUSIONE DI GARANZIA E DI RESPONSABILITÀ
+
+Il software è fornito "così com'è", senza garanzie di alcun tipo, espresse o
+implicite, incluse a titolo esemplificativo le garanzie di commerciabilità, di
+idoneità a uno scopo specifico e di non violazione di diritti di terzi.
+
+In nessun caso il Titolare è responsabile per danni diretti, indiretti,
+incidentali, consequenziali o per perdita di dati, profitti o avviamento
+derivanti dall'uso o dall'impossibilità di usare il software.
+
+---
+
+Il fatto che il codice sia leggibile pubblicamente su GitHub non costituisce
+autorizzazione all'uso. Eventuali richieste di autorizzazione vanno rivolte al
+Titolare tramite GitHub.

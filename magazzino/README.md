@@ -137,8 +137,8 @@ npm run css:watch                # ricompila a ogni modifica
 
 ### Versioni e aggiornamenti
 
-Il codice vive in un repository GitHub privato. Sul PC di sviluppo si
-pubblica cosi':
+Il codice vive in un repository GitHub pubblico. Sul PC di sviluppo si
+pubblica cosi' (il `git push` richiede l'accesso di scrittura su GitHub):
 
 ```bash
 git add -A
@@ -151,6 +151,9 @@ la nuova versione, reinstalla le dipendenze, allinea il database al codice
 nuovo, esegue i test e riavvia il server. I dati del magazzino non
 vengono toccati (il database sta in `dati\`, che non e' dentro il
 controllo versione) e una copia di sicurezza viene fatta prima.
+Per un PC server di sola installazione **non serve un account GitHub**:
+il repository è pubblico, `git clone` e `git pull` funzionano senza
+credenziali.
 
 ### Accenti nel testo italiano
 

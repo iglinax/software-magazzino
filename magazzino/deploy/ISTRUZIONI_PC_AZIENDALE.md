@@ -12,7 +12,7 @@ telefono. Segui le sezioni in ordine: sono ~30 minuti di lavoro una volta sola.
 | **Cosa serve** | Un PC Windows che resta acceso, con IP fisso sulla rete |
 | **Cosa si installa** | Python 3.11+, Git, `mkcert`. Le dipendenze del progetto si installano con un comando |
 | **Serve Node.js?** | No. Node serve solo in sviluppo, per ricompilare il CSS. Sul PC server non si installa |
-| **Serve un account GitHub?** | Sì, per ricevere gli aggiornamenti. Il repository è privato: serve un accesso (vedi sezione 13) |
+| **Serve un account GitHub?** | No per installare e ricevere gli aggiornamenti: il repository è pubblico. Serve un accesso di scrittura solo a chi pubblica nuove versioni (`git push`) o contribuisce (vedi sezione 13) |
 | **Costo** | Zero. Nessun abbonamento, nessun servizio esterno |
 | **Dove finiscono i dati** | Solo in `dati\magazzino.db` sul PC server. Nessun passaggio in rete |
 
@@ -23,9 +23,10 @@ telefono. Segui le sezioni in ordine: sono ~30 minuti di lavoro una volta sola.
 | **Python 3.11+** | far girare il software | sezione 3.1 |
 | **Git** | ricevere gli aggiornamenti da GitHub | `winget install Git.Git` |
 | **mkcert** | i certificati HTTPS (senza, la fotocamera del telefono non funziona) | sezione 4.1 |
-| **GitHub CLI** *oppure* un **token** | autenticarsi per scaricare gli aggiornamenti | sezione 13 |
+| **GitHub CLI** *oppure* un **token** | *solo* per pubblicare nuove versioni (`git push`) o contribuire; **non** serve per scaricare gli aggiornamenti | sezione 13 |
 
-Tutti si installano con una riga di comando, senza pagare nulla:
+Tutti si installano con una riga di comando, senza pagare nulla. Sul PC server
+di sola installazione bastano **Git** e **mkcert**; GitHub CLI è facoltativo:
 
 ```
 winget install Git.Git
@@ -503,15 +504,14 @@ git clone https://github.com/iglinax/software-magazzino.git SoftwareMagazzino
 cd SoftwareMagazzino\magazzino
 ```
 
-Il repository e' privato, quindi al primo clone chiede di accedere.
-Le opzioni sono due:
+Il repository e' pubblico: **il clone iniziale e gli aggiornamenti successivi
+non richiedono account GitHub, login, token o altre credenziali**. Serve solo
+Git installato. Non e' necessario `gh auth login` né un Personal Access Token
+per scaricare il software o per far funzionare `script\aggiorna.bat`.
 
-- **GitHub CLI** (comodo): installalo con `winget install GitHub.cli`, poi
-  `gh auth login` e segui le istruzioni nel browser. Con il login fatto,
-  `git clone` funziona senza piu' chiedere nulla.
-- **Token personale**: su GitHub, *Settings > Developer settings >
-  Personal access tokens*, crea un token con permesso `repo`. Al clone
-  digita come nome utente il tuo e come password il token.
+> Le credenziali GitHub servono **solo** se devi **pubblicare** nuove versioni
+> (`git push origin master` dal PC di sviluppo) o usare comandi `gh` che
+> scrivono (issue/PR). Sul PC server di sola installazione non servono.
 
 Poi segui le sezioni 3 e 4 di questa guida (ambiente Python, `.env`,
 certificati). I file che restano fuori da GitHub e vanno rifatti sul posto
@@ -558,7 +558,8 @@ falliscono il server **non** riparte e resta la versione precedente: si
 vede dal PC, in `/diagnostica`, che il programma non risponde.
 
 **Come si fa, in pratica.** Sul PC di sviluppo si pubblica la versione
-nuova con tre comandi:
+nuova con tre comandi (il `git push` richiede l'accesso di scrittura su
+GitHub, autenticato con `gh auth login` o un token; non riguarda il PC server):
 
 ```
 git add -A
@@ -567,7 +568,7 @@ git push origin master
 ```
 
 Sul PC server, il giorno dopo (o a mano con `script\aggiorna.bat`),
-l'aggiornamento arriva da solo.
+l'aggiornamento arriva da solo, senza credenziali.
 
 Nessun passaggio di file, nessuna chiavetta USB, nessun rischio di
 dimenticarsi di copiare una versione nuova.

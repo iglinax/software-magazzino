@@ -52,16 +52,19 @@ class Impostazioni(BaseSettings):
     nome_azienda: str = ""
     indirizzo_azienda: str = ""
 
-    # Hash PBKDF2 della password della pagina Diagnostica (non in chiaro).
-    # Formato: "salt_base64:hash_base64". Cambiare il valore per cambiare
-    # password (generare con hashlib.pbkdf2_hmac).
-    diagnostica_password_hash: str = (
-        "OFMKse7wzq8oZ0ojzyBv3Q==:ZmRnsO4Ax6DLHgii3idyYSKAqXlQrXYpUKlhYWhWHHA="
-    )
+    # Password della pagina Diagnostica: nessun valore hardcoded nel repo.
+    # Se il file esiste contiene {"salt_b64": "...", "hash_b64": "..."} in formato
+    # PBKDF2-HMAC-SHA256. Senza file, la diagnostica resta accessibile e dalla
+    # pagina si puo' scegliere una password salvata in questa installazione.
+    diagnostica_password_file: Path = BASE_DIR / "dati" / "diagnostica_password.json"
 
     @property
     def percorso_db_assoluto(self) -> Path:
         return _percorso(self.percorso_database) or self.percorso_database
+
+    @property
+    def diagnostica_password_file_assoluto(self) -> Path:
+        return _percorso(self.diagnostica_password_file) or self.diagnostica_password_file
 
     @property
     def certificato_assoluto(self) -> Path:

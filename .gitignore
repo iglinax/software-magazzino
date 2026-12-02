@@ -3,3 +3,12 @@ _archivio/
 
 # File generati dall'utente (le regole del progetto stanno in magazzino/.gitignore)
 *.zip
+
+# Istruzioni locali per l'agent: restano solo su questo computer
+github.md
+
+# Feedback/screenshot di prova: contengono un IP di rete locale, non pubblicarli
+feedback/
+
+# Configurazione locale del modello LLM: resta solo su questo computer
+opencode.jsonc
