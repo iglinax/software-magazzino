@@ -9,6 +9,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const esito = document.getElementById('esito-distinta');
   const tabella = document.getElementById('tabella-distinta');
+  let salvataggioInCorso = false;
 
   function annuncia(messaggio) {
     if (!esito) return;
@@ -24,13 +25,18 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('htmx:beforeRequest', (evento) => {
     const form = evento.detail.elt;
     if (!(form instanceof Element) || !form.classList.contains('form-quantita')) return;
+    salvataggioInCorso = true;
     annuncia('');
     segnaOccupata(true);
   });
 
   document.addEventListener('htmx:afterRequest', (evento) => {
-    const form = evento.detail.elt;
-    if (!(form instanceof Element) || !form.classList.contains('form-quantita')) return;
+    // Attenzione: in HTMX 2 `afterRequest` viene sparato sul TARGET della
+    // richiesta (la tabella), non sul form che l'ha innescata. Per questo
+    // serve il flag scritto in `beforeRequest`: non si puo' riconoscere
+    // il salvataggio controllando la classe di `evento.detail.elt`.
+    if (!salvataggioInCorso || evento.detail.target !== tabella) return;
+    salvataggioInCorso = false;
     segnaOccupata(false);
     if (evento.detail.successful) {
       annuncia('Quantita\' salvata.');

@@ -23,7 +23,7 @@
         {% for componente in oggetto.componenti %}
           <tr>
             <td class="col-qta">
-              <form hx-post="/oggetti/{{ oggetto.id }}/distinta/quantita/{{ componente.id }}"
+              <form hx-post="/oggetti/{{ oggetto.id }}/distinta/quantità/{{ componente.id }}"
                     hx-target="#tabella-distinta"
                     hx-swap="innerHTML"
                     hx-indicator="#indicatore-distinta"
