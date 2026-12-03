@@ -4,7 +4,9 @@
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
-    <p class="percorso"><a href="/macchine">Macchine</a> / {{ macchina.codice }}</p>
+    <nav class="percorso" aria-label="Percorso">
+      <a href="/">Dashboard</a> / <a href="/macchine">Macchine</a> / {{ macchina.codice }}
+    </nav>
     <h1 class="titolo-pagina">{{ macchina.codice }}</h1>
     <p class="sottotitolo">{{ macchina.descrizione }}</p>
   </div>

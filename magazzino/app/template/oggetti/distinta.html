@@ -4,7 +4,10 @@
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
-    <p class="percorso"><a href="/oggetti">Anagrafica</a> / <a href="/oggetti/{{ oggetto.id }}">{{ oggetto.codice }}</a> / distinta</p>
+    <nav class="percorso" aria-label="Percorso">
+      <a href="/">Dashboard</a> / <a href="/oggetti">Anagrafica</a> /
+      <a href="/oggetti/{{ oggetto.id }}">{{ oggetto.codice }}</a> / distinta
+    </nav>
     <h1 class="titolo-pagina">Distinta base</h1>
     <p class="sottotitolo">
       {{ oggetto.descrizione }}
@@ -34,7 +37,9 @@
 <section class="sezione">
   <div class="sezione-testa">
     <h2>Componenti</h2>
+    <span id="indicatore-distinta" class="indicatore-caricamento" role="status">Salvataggio&hellip;</span>
   </div>
+  <p id="esito-distinta" class="testo-vuoto-inline" role="status" aria-live="polite"></p>
   <div id="tabella-distinta"
        hx-get="/oggetti/{{ oggetto.id }}/righe-distinta"
        hx-trigger="refresh-distinta from:body"
@@ -65,4 +70,8 @@
     {% include "oggetti/_risultati_ricerca.html" %}
   </div>
 </section>
+{% endblock %}
+
+{% block scripti %}
+<script src="/static/js/distinta.js?v={{ versione_static }}" defer></script>
 {% endblock %}

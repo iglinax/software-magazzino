@@ -4,7 +4,10 @@
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
-    <p class="percorso"><a href="/macchine">Macchine</a> / nuovo modello</p>
+    <nav class="percorso" aria-label="Percorso">
+      <a href="/">Dashboard</a> / <a href="/macchine">Macchine</a> /
+      {{ macchina.codice if macchina else 'nuovo modello' }}
+    </nav>
     <h1 class="titolo-pagina">
       {{ 'Modifica modello' if macchina else 'Nuovo modello di macchina' }}
     </h1>

@@ -4,10 +4,10 @@
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
-    <p class="percorso">
-      <a href="/macchine">Macchine</a> /
+    <nav class="percorso" aria-label="Percorso">
+      <a href="/">Dashboard</a> / <a href="/macchine">Macchine</a> /
       <a href="/macchine/{{ macchina.id }}">{{ macchina.codice }}</a> / scarico
-    </p>
+    </nav>
     <h1 class="titolo-pagina">Scarica la macchina</h1>
     <p class="sottotitolo">
       {{ macchina.descrizione }} &middot; {{ quantita }} {% if quantita == 1 %}macchina{% else %}macchine{% endif %}

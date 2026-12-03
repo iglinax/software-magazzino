@@ -14,6 +14,10 @@
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
+    <nav class="percorso" aria-label="Percorso">
+      <a href="/">Dashboard</a> /
+      {% if tipo.value == 'CARICO' %}Carico{% elif tipo.value == 'SCARICO' %}Scarico{% else %}Montaggio{% endif %}
+    </nav>
     <h1 class="titolo-pagina">
       {% if tipo.value == 'CARICO' %}Carico{% elif tipo.value == 'SCARICO' %}Scarico{% else %}Montaggio{% endif %}
     </h1>

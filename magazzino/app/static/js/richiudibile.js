@@ -14,17 +14,17 @@ globalThis.Richiudibile = (() => {
   'use strict';
 
   /**
-   * Collega un bottone a una sezione.
+   * Collega un elemento bottone alla sua sezione.
    *
-   * @param {string} idBottone   id del bottone con la freccia
-   * @param {string} idZona      id della sezione da aprire e chiudere
+   * @param {Element} bottone        il bottone con la freccia
+   * @param {Element} zona           la sezione da aprire e chiudere
    * @param {Function} [alRiaprire] richiamata quando la sezione si apre
    * @returns {object|null} i comandi, oppure null se gli elementi non ci sono
    */
-  function collega(idBottone, idZona, alRiaprire) {
-    const bottone = document.getElementById(idBottone);
-    const zona = document.getElementById(idZona);
+  function collegaElemento(bottone, zona, alRiaprire) {
     if (!bottone || !zona) return null;
+    if (bottone._richiudibileCollegato) return null;
+    bottone._richiudibileCollegato = true;
 
     function apri() {
       zona.hidden = false;
@@ -56,5 +56,31 @@ globalThis.Richiudibile = (() => {
     return { apri, chiudi, alterna };
   }
 
-  return { collega };
+  function collega(idBottone, idZona, alRiaprire) {
+    return collegaElemento(
+      document.getElementById(idBottone),
+      document.getElementById(idZona),
+      alRiaprire,
+    );
+  }
+
+  /**
+   * Collega tutti i bottoni marcati con `data-richiudibile`.
+   *
+   * Il bottone deve avere `aria-controls` verso la zona da aprire: cosi'
+   * il collegamento e' dichiarato nel markup e non serve un id per ogni
+   * script. Lo usa lo storico per i pulsanti "Righe".
+   */
+  function collegaTutti(selettore = '[data-richiudibile]') {
+    if (typeof document.querySelectorAll !== 'function') return;
+    document.querySelectorAll(selettore).forEach((bottone) => {
+      const idZona = bottone.getAttribute('aria-controls');
+      if (!idZona) return;
+      collegaElemento(bottone, document.getElementById(idZona));
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => collegaTutti());
+
+  return { collega, collegaTutti };
 })();

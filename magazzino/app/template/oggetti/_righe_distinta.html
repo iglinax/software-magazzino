@@ -26,14 +26,17 @@
               <form hx-post="/oggetti/{{ oggetto.id }}/distinta/quantita/{{ componente.id }}"
                     hx-target="#tabella-distinta"
                     hx-swap="innerHTML"
-                    class="riga-quantita">
+                    hx-indicator="#indicatore-distinta"
+                    hx-disabled-elt="find button"
+                    class="riga-quantita form-quantita">
                 <input type="number"
                        name="quantita"
                        value="{{ componente.quantita }}"
                        min="1"
                        max="10000"
                        class="input-quantita mono"
-                       onchange="this.form.requestSubmit()">
+                       aria-label="Quantità per pezzo di {{ componente.figlio.codice }}">
+                <button type="submit" class="btn-bottone">Salva</button>
               </form>
             </td>
             <td class="col-codice">
@@ -53,8 +56,8 @@
               <form hx-post="/oggetti/{{ oggetto.id }}/distinta/rimuovi/{{ componente.id }}"
                     hx-target="#tabella-distinta"
                     hx-swap="innerHTML"
-                    hx-confirm="Togliere {{ componente.figlio.codice }} dalla distinta?">
-                <button type="submit" class="btn-bottone btn-bottone-pericolo">Togli</button>
+                    hx-confirm="Rimuovere {{ componente.figlio.codice }} dalla distinta?">
+                <button type="submit" class="btn-bottone btn-bottone-pericolo">Rimuovi</button>
               </form>
             </td>
           </tr>

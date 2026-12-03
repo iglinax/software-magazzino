@@ -4,6 +4,10 @@
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
+    <nav class="percorso" aria-label="Percorso">
+      <a href="/">Dashboard</a> / <a href="/oggetti">Anagrafica</a> /
+      {{ oggetto.codice if oggetto else 'nuovo articolo' }}
+    </nav>
     <h1 class="titolo-pagina">{{ 'Modifica articolo' if oggetto else 'Nuovo articolo' }}</h1>
     {% if oggetto %}<p class="sottotitolo mono">{{ oggetto.codice }}</p>{% endif %}
   </div>

@@ -33,6 +33,7 @@
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
+    <nav class="percorso" aria-label="Percorso"><a href="/">Dashboard</a> / Storico</nav>
     <h1 class="titolo-pagina">Storico movimenti</h1>
     <p class="sottotitolo">
       {% if movimenti %}{{ movimenti | length }} documenti{% else %}Nessun movimento{% endif %}
@@ -58,7 +59,7 @@
     <option value="GIUSTIFICAZIONE" {% if filtri.tipo == 'GIUSTIFICAZIONE' %}selected{% endif %}>Giustificazione</option>
   </select>
   <button type="submit" class="btn btn-primario">Filtra</button>
-  <a href="/storico" class="btn btn-secondario">Azzera</a>
+  <a href="/storico" class="btn btn-secondario">Azzera filtri</a>
 </form>
 
 {% if not movimenti %}
@@ -93,14 +94,15 @@
 
         <div class="documento-azioni">
           <button type="button" class="btn-bottone"
-                  onclick="document.getElementById('doc-{{ movimento.id }}').hidden = !document.getElementById('doc-{{ movimento.id }}').hidden">
+                  data-richiudibile
+                  aria-expanded="false" aria-controls="doc-{{ movimento.id }}">
             Righe
           </button>
           {% if movimento.tipo.value in ('CARICO', 'SCARICO') %}
             <form method="post" action="/movimenti/{{ movimento.id }}/storna"
                   hx-post="/movimenti/{{ movimento.id }}/storna"
-                  onsubmit="return confirm('Annullare il movimento n. {{ movimento.id }}? Le giacenze tornano come erano.')">
-              <button type="submit" class="btn-bottone btn-bottone-pericolo">Annulla</button>
+                  onsubmit="return confirm('Stornare il movimento n. {{ movimento.id }}? Le giacenze tornano come erano.')">
+              <button type="submit" class="btn-bottone btn-bottone-pericolo">Storna</button>
             </form>
           {% endif %}
           {% if movimento.forzato %}
@@ -132,4 +134,8 @@
     </section>
   {% endfor %}
 {% endif %}
+{% endblock %}
+
+{% block scripti %}
+<script src="/static/js/richiudibile.js?v={{ versione_static }}" defer></script>
 {% endblock %}

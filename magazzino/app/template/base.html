@@ -6,7 +6,9 @@
   <title>{% block titolo %}{{ nome_app }}{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/app.css?v={{ versione_static }}">
   <link rel="manifest" href="/static/manifest.webmanifest?v={{ versione_static }}">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-title" content="PartFlow">
   {% if protocollo_https %}
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +18,7 @@
   <script src="/static/js/menu.js?v={{ versione_static }}" defer></script>
 {% block scripti %}{% endblock %}
 </head>
-<body class="min-h-full bg-slate-100 text-slate-900 antialiased">
+<body class="min-h-full antialiased">
 
 <a href="#contenuto" class="salta-al-contenuto">Vai al contenuto</a>
 
@@ -39,23 +41,25 @@
       </span>
     </div>
 
+    {% set percorso = request.url.path %}
+    {% set menu_attivo = percorso.startswith('/storico') or percorso.startswith('/oggetti') or percorso.startswith('/macchine') or percorso.startswith('/diagnostica') %}
     <nav class="navigazione-principale" aria-label="Navigazione principale">
-      <a href="/" class="nav-voce">Dashboard</a>
-      <a href="/movimenti/scarico" class="nav-voce">Scarico</a>
-      <a href="/movimenti/carico" class="nav-voce">Carico</a>
-      <a href="/report/giacenze" class="nav-voce">Giacenze</a>
+      <a href="/" class="nav-voce" {% if percorso == '/' %}aria-current="page"{% endif %}>Dashboard</a>
+      <a href="/movimenti/scarico" class="nav-voce" {% if percorso.startswith('/movimenti/scarico') %}aria-current="page"{% endif %}>Scarico</a>
+      <a href="/movimenti/carico" class="nav-voce" {% if percorso.startswith('/movimenti/carico') %}aria-current="page"{% endif %}>Carico</a>
+      <a href="/report/giacenze" class="nav-voce" {% if percorso.startswith('/report/giacenze') %}aria-current="page"{% endif %}>Giacenze</a>
 
       <div class="menu-contenitore">
-        <button type="button" id="btn-menu" class="nav-voce nav-pulsante"
+        <button type="button" id="btn-menu" class="nav-voce nav-pulsante{{ ' nav-pulsante-attivo' if menu_attivo else '' }}"
                 aria-label="Menu" aria-expanded="false" aria-controls="menu-navigazione">
           <span class="hamburger" aria-hidden="true"></span>
           <span class="testo-pulsante">Menu</span>
         </button>
         <div id="menu-navigazione" class="menu-navigazione" hidden>
-          <a href="/storico" class="nav-voce">Storico</a>
-          <a href="/oggetti" class="nav-voce">Anagrafica</a>
-          <a href="/macchine" class="nav-voce">Macchine</a>
-          <a href="/diagnostica" class="nav-voce">Diagnosi</a>
+          <a href="/storico" class="nav-voce" {% if percorso.startswith('/storico') %}aria-current="page"{% endif %}>Storico</a>
+          <a href="/oggetti" class="nav-voce" {% if percorso.startswith('/oggetti') %}aria-current="page"{% endif %}>Anagrafica</a>
+          <a href="/macchine" class="nav-voce" {% if percorso.startswith('/macchine') %}aria-current="page"{% endif %}>Macchine</a>
+          <a href="/diagnostica" class="nav-voce" {% if percorso.startswith('/diagnostica') %}aria-current="page"{% endif %}>Diagnosi</a>
         </div>
       </div>
     </nav>
