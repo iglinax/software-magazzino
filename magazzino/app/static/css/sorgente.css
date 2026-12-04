@@ -706,7 +706,7 @@
   }
   .col-contato {
     width: 110px;
-    background-color: #f8fafc;
+    background-color: var(--md-sys-color-surface-container);
   }
 
   .mono {
@@ -1025,14 +1025,14 @@
     border: 1px solid var(--md-sys-color-outline-variant);
   }
   .esito-ok {
-    background-color: #dcfce7;
-    color: #14532d;
-    border-color: #86efac;
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-tertiary);
+    border-color: var(--md-sys-color-tertiary);
   }
   .esito-ko {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border-color: #fca5a5;
+    background-color: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-error);
+    border-color: var(--md-sys-color-error);
   }
   .esito-attesa {
     background-color: var(--md-sys-color-warning-container);
@@ -1251,7 +1251,7 @@
   /* La casella da spuntare sul foglio stampato. */
   .albero-colonna {
     min-width: 72px;
-    border-left: 1px solid #cbd5e1;
+    border-left: 1px solid var(--md-sys-color-outline-variant);
   }
 
   /* La testata delle colonne: stessa struttura delle righe, cosi' le
@@ -1680,24 +1680,24 @@
   }
 
   .etichetta-carico {
-    background-color: #dcfce7;
-    color: #14532d;
-    border: 1px solid #86efac;
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-tertiary);
+    border: 1px solid var(--md-sys-color-tertiary);
   }
   .etichetta-scarico {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border: 1px solid #fca5a5;
+    background-color: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-error);
+    border: 1px solid var(--md-sys-color-error);
   }
   .etichetta-montaggio {
-    background-color: #dbeafe;
-    color: #1e3a8a;
-    border: 1px solid #93c5fd;
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-primary);
+    border: 1px solid var(--md-sys-color-primary);
   }
   .etichetta-giustificazione {
-    background-color: #ede9fe;
-    color: #4c1d95;
-    border: 1px solid #c4b5fd;
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-secondary);
+    border: 1px solid var(--md-sys-color-outline);
   }
 
   /* --- stampa ------------------------------------------------------------- */
