@@ -244,9 +244,15 @@ document.addEventListener('DOMContentLoaded', () => {
   let ricercaInCorso = null;
 
   async function cerca(testo) {
-    const risposta = await fetch('/api/oggetti?q=' + encodeURIComponent(testo) + '&limite=20');
-    if (!risposta.ok) return [];
-    return risposta.json();
+    const stato = $('stato-ricerca');
+    if (stato) stato.hidden = false;
+    try {
+      const risposta = await fetch('/api/oggetti?q=' + encodeURIComponent(testo) + '&limite=20');
+      if (!risposta.ok) return [];
+      return risposta.json();
+    } finally {
+      if (stato) stato.hidden = true;
+    }
   }
 
   function disegnaRisultati(elenco) {
@@ -409,13 +415,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  $('btn-ricerca').addEventListener('click', () => {
+  // Il pannello di ricerca e' un dialog: si apre col pulsante, si chiude
+  // con Esc o con "Chiudi" e restituisce il focus a chi l'ha aperto.
+  let ultimoFocus = null;
+
+  function apriRicerca() {
+    ultimoFocus = document.activeElement || $('btn-ricerca');
     $('area-ricerca').hidden = false;
     $('input-ricerca').focus();
-  });
+  }
 
-  $('btn-chiudi-ricerca').addEventListener('click', () => {
+  function chiudiRicerca() {
     $('area-ricerca').hidden = true;
+    if (ultimoFocus && typeof ultimoFocus.focus === 'function') ultimoFocus.focus();
+  }
+
+  $('btn-ricerca').addEventListener('click', apriRicerca);
+
+  $('btn-chiudi-ricerca').addEventListener('click', chiudiRicerca);
+
+  document.addEventListener('keydown', (evento) => {
+    if (!$('area-ricerca').hidden && evento && evento.key === 'Escape') chiudiRicerca();
   });
 
   $('input-ricerca').addEventListener('input', (evento) => {

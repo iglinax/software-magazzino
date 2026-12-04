@@ -60,18 +60,19 @@
 </form>
 
 {% if not oggetti %}
-  <div class="vuoto">
+  <div class="vuoto" role="alert">
     <h2>Nessun articolo trovato</h2>
     {% if testo or tipo %}
       <p>Nessun risultato per la ricerca corrente.</p>
       <a href="/oggetti" class="btn btn-secondario">Azzera i filtri</a>
     {% else %}
       <p>Inizia inserendo il primo ricambio o il primo assemblaggio.</p>
+      <a href="/oggetti/nuovo?tipo=PARTE" class="btn btn-primario">Crea il primo ricambio</a>
     {% endif %}
   </div>
 {% else %}
-  <div class="tabella-contenitore">
-    <table class="tabella">
+  <div class="tabella-contenitore tabella-contenitore-card">
+    <table class="tabella tabella-card">
       <thead>
         <tr>
           <th class="col-codice">Codice</th>
@@ -86,10 +87,10 @@
         {% for oggetto in oggetti %}
           {% set disp = disponibilita.get(oggetto.id) %}
           <tr>
-            <td class="col-codice">
+            <td class="col-codice" data-label="Codice">
               <a href="/oggetti/{{ oggetto.id }}" class="link-codice">{{ oggetto.codice }}</a>
             </td>
-            <td>
+            <td data-label="Descrizione">
               {{ oggetto.descrizione }}
               {% if not oggetto.attivo %}<span class="etichetta etichetta-spento">disattivato</span>{% endif %}
               {% if disp and disp.quantita == 0 and oggetto.e_fantasma %}
@@ -98,10 +99,10 @@
                 </div>
               {% endif %}
             </td>
-            <td class="col-tipo">{{ tipo_etichetta(oggetto) }}</td>
-            <td class="col-barcode mono">{{ oggetto.barcode or '&mdash;'|safe }}</td>
-            <td class="col-qta">{{ riga_giacenza(oggetto, disp) }}</td>
-            <td class="col-azioni">
+            <td class="col-tipo" data-label="Tipo">{{ tipo_etichetta(oggetto) }}</td>
+            <td class="col-barcode mono" data-label="Codice a barre">{{ oggetto.barcode or '&mdash;'|safe }}</td>
+            <td class="col-qta" data-label="Giacenza">{{ riga_giacenza(oggetto, disp) }}</td>
+            <td class="col-azioni" data-label="Azioni">
               {% if oggetto.e_assemblaggio %}
                 <a href="/oggetti/{{ oggetto.id }}/distinta" class="btn-bottone">Distinta</a>
               {% endif %}

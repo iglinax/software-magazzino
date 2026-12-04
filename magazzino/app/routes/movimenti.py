@@ -214,7 +214,12 @@ def storico(
     if tipo:
         stmt = stmt.where(Movimento.tipo == TipoMovimento(tipo))
     if oggetto:
-        stmt = stmt.where(Movimento.righe.any(MovimentoRiga.oggetto_id == oggetto))
+        # Il magazziniere conosce il codice (AssFan1), non l'id numerico.
+        stmt = stmt.where(
+            Movimento.righe.any(
+                MovimentoRiga.oggetto.has(Oggetto.codice.ilike(oggetto.strip()))
+            )
+        )
 
     movimenti = list(sessione.scalars(stmt.limit(500)))
 

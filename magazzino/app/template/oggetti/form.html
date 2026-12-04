@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block titolo %}{{ 'Modifica' if oggetto else 'Nuovo articolo' }} &middot; {{ nome_app }}{% endblock %}
 
+{% block scripti %}
+<script src="/static/js/richiudibile.js?v={{ versione_static }}" defer></script>
+{% endblock %}
+
 {% block contenuto %}
 <div class="riga-azioni">
   <div>
@@ -15,7 +19,7 @@
 </div>
 
 {% if errori %}
-  <div class="avviso avviso-errore">
+  <div class="avviso avviso-errore" role="alert">
     <strong>Controlla i campi evidenziati.</strong>
   </div>
 {% endif %}
@@ -36,14 +40,6 @@
       <input type="text" id="descrizione" name="descrizione" required maxlength="255"
              value="{{ dati.descrizione }}" autocomplete="off">
       {% if errori.descrizione %}<p class="messaggio-errore">{{ errori.descrizione }}</p>{% endif %}
-    </div>
-
-    <div class="campo {% if errori.barcode %}campo-errore{% endif %}">
-      <label for="barcode">Codice a barre</label>
-      <input type="text" id="barcode" name="barcode" maxlength="128"
-             value="{{ dati.barcode }}" autocomplete="off" class="mono">
-      <p class="aiuto">Facoltativo: gli articoli senza codice si scelgono a mano dalla ricerca.</p>
-      {% if errori.barcode %}<p class="messaggio-errore">{{ errori.barcode }}</p>{% endif %}
     </div>
 
     <div class="campo">
@@ -75,39 +71,59 @@
       </div>
     {% endif %}
 
-    <div class="campo {% if errori.scorta_minima %}campo-errore{% endif %}">
-      <label for="scorta_minima">Scorta minima</label>
-      <input type="number" id="scorta_minima" name="scorta_minima" min="0"
-             value="{{ dati.scorta_minima }}" class="mono">
-      <p class="aiuto">Serve per gli avvisi in dashboard. Facoltativo.</p>
-      {% if errori.scorta_minima %}<p class="messaggio-errore">{{ errori.scorta_minima }}</p>{% endif %}
-    </div>
+    <!-- I campi facoltativi stanno in una sezione chiusa: sul telefono il
+         form lungo non ruba tutto lo schermo prima dei campi obbligatori. -->
+    <button type="button" id="btn-dati-opzionali"
+            class="testa-richiudibile testa-richiudibile-linea campo-largo"
+            aria-expanded="false" aria-controls="dati-opzionali">
+      <span class="testa-richiudibile-testo">Dati opzionali</span>
+      <span class="freccia" aria-hidden="true"></span>
+    </button>
+    <div id="dati-opzionali" class="corpo-richiudibile campo-largo" hidden>
+      <div class="scheda-griglia">
+        <div class="campo {% if errori.barcode %}campo-errore{% endif %}">
+          <label for="barcode">Codice a barre</label>
+          <input type="text" id="barcode" name="barcode" maxlength="128"
+                 value="{{ dati.barcode }}" autocomplete="off" class="mono">
+          <p class="aiuto">Facoltativo: gli articoli senza codice si scelgono a mano dalla ricerca.</p>
+          {% if errori.barcode %}<p class="messaggio-errore">{{ errori.barcode }}</p>{% endif %}
+        </div>
 
-    <div class="campo {% if errori.prezzo %}campo-errore{% endif %}">
-      <label for="prezzo">Prezzo unitario</label>
-      <input type="number" id="prezzo" name="prezzo" min="0" step="0.01"
-             value="{{ dati.prezzo }}" class="mono">
-      <p class="aiuto">Prezzo di riferimento dell'articolo (facoltativo).</p>
-      {% if errori.prezzo %}<p class="messaggio-errore">{{ errori.prezzo }}</p>{% endif %}
-    </div>
+        <div class="campo {% if errori.scorta_minima %}campo-errore{% endif %}">
+          <label for="scorta_minima">Scorta minima</label>
+          <input type="number" id="scorta_minima" name="scorta_minima" min="0"
+                 value="{{ dati.scorta_minima }}" class="mono">
+          <p class="aiuto">Serve per gli avvisi in dashboard. Facoltativo.</p>
+          {% if errori.scorta_minima %}<p class="messaggio-errore">{{ errori.scorta_minima }}</p>{% endif %}
+        </div>
 
-    <div class="campo {% if errori.fornitore %}campo-errore{% endif %}">
-      <label for="fornitore">Fornitore</label>
-      <input type="text" id="fornitore" name="fornitore" maxlength="255"
-             value="{{ dati.fornitore }}" autocomplete="off">
-      <p class="aiuto">Nome del fornitore abituale (facoltativo).</p>
-      {% if errori.fornitore %}<p class="messaggio-errore">{{ errori.fornitore }}</p>{% endif %}
-    </div>
+        <div class="campo {% if errori.prezzo %}campo-errore{% endif %}">
+          <label for="prezzo">Prezzo unitario</label>
+          <input type="number" id="prezzo" name="prezzo" min="0" step="0.01"
+                 value="{{ dati.prezzo }}" class="mono">
+          <p class="aiuto">Prezzo di riferimento dell'articolo (facoltativo).</p>
+          {% if errori.prezzo %}<p class="messaggio-errore">{{ errori.prezzo }}</p>{% endif %}
+        </div>
 
-    <div class="campo campo-largo">
-      <label for="descrizione_lunga">Descrizione estesa</label>
-      <textarea id="descrizione_lunga" name="descrizione_lunga" rows="2"
-                maxlength="2000">{{ dati.descrizione_lunga }}</textarea>
-    </div>
+        <div class="campo {% if errori.fornitore %}campo-errore{% endif %}">
+          <label for="fornitore">Fornitore</label>
+          <input type="text" id="fornitore" name="fornitore" maxlength="255"
+                 value="{{ dati.fornitore }}" autocomplete="off">
+          <p class="aiuto">Nome del fornitore abituale (facoltativo).</p>
+          {% if errori.fornitore %}<p class="messaggio-errore">{{ errori.fornitore }}</p>{% endif %}
+        </div>
 
-    <div class="campo campo-largo">
-      <label for="note">Note interne</label>
-      <textarea id="note" name="note" rows="2" maxlength="2000">{{ dati.note }}</textarea>
+        <div class="campo campo-largo">
+          <label for="descrizione_lunga">Descrizione estesa</label>
+          <textarea id="descrizione_lunga" name="descrizione_lunga" rows="2"
+                    maxlength="2000">{{ dati.descrizione_lunga }}</textarea>
+        </div>
+
+        <div class="campo campo-largo">
+          <label for="note">Note interne</label>
+          <textarea id="note" name="note" rows="2" maxlength="2000">{{ dati.note }}</textarea>
+        </div>
+      </div>
     </div>
   </div>
 

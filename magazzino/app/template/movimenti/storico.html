@@ -6,24 +6,24 @@
   {% for riga in richieste %}
     {% set figli = movimento.righe | selectattr('riga_padre_id', 'equalto', riga.id) | list %}
     <tr class="riga-richiesta">
-      <td class="col-qta mono {{ 'segno-positivo' if riga.quantita > 0 else 'segno-negativo' }}">
+      <td class="col-qta mono {{ 'segno-positivo' if riga.quantita > 0 else 'segno-negativo' }}" data-label="Qta'">
         {{ riga.quantita }}
       </td>
-      <td class="col-codice">
+      <td class="col-codice" data-label="Codice">
         <a href="/oggetti/{{ riga.oggetto.id }}" class="link-codice mono">{{ riga.oggetto.codice }}</a>
       </td>
-      <td>{{ riga.oggetto.descrizione }}</td>
-      <td class="col-effetto">richiesta</td>
+      <td data-label="Descrizione">{{ riga.oggetto.descrizione }}</td>
+      <td class="col-effetto" data-label="Effetto">richiesta</td>
     </tr>
     {% if figli and figli | length > 1 or (figli | length == 1 and figli[0].oggetto_id != riga.oggetto_id) %}
       {% for figlio in figli %}
         <tr class="riga-effetto">
-          <td class="col-qta mono {{ 'segno-positivo' if figlio.quantita > 0 else 'segno-negativo' }}">
+          <td class="col-qta mono {{ 'segno-positivo' if figlio.quantita > 0 else 'segno-negativo' }}" data-label="Qta'">
             {{ figlio.quantita }}
           </td>
-          <td class="col-codice"><span class="mono">{{ figlio.oggetto.codice }}</span></td>
-          <td>{{ figlio.oggetto.descrizione }}</td>
-          <td class="col-effetto">scalato da {{ riga.oggetto.codice }}</td>
+          <td class="col-codice" data-label="Codice"><span class="mono">{{ figlio.oggetto.codice }}</span></td>
+          <td data-label="Descrizione">{{ figlio.oggetto.descrizione }}</td>
+          <td class="col-effetto" data-label="Effetto">scalato da {{ riga.oggetto.codice }}</td>
         </tr>
       {% endfor %}
     {% endif %}
@@ -49,8 +49,8 @@
 <form class="barra-ricerca" method="get" action="/storico">
   <input type="date" name="data_da" value="{{ filtri.data_da }}" class="campo-filtro" aria-label="Dal giorno">
   <input type="date" name="data_a" value="{{ filtri.data_a }}" class="campo-filtro" aria-label="Al giorno">
-  <input type="number" name="oggetto" value="{{ filtri.oggetto }}" class="campo-filtro"
-         placeholder="id articolo" min="1" aria-label="Codice articolo">
+  <input type="search" name="oggetto" value="{{ filtri.oggetto }}" class="campo-filtro"
+         placeholder="Codice, es. AssFan1" autocomplete="off" aria-label="Codice articolo">
   <select name="tipo" class="campo-filtro" aria-label="Tipo">
     <option value="">Tutti i tipi</option>
     <option value="CARICO" {% if filtri.tipo == 'CARICO' %}selected{% endif %}>Carico</option>
@@ -63,7 +63,7 @@
 </form>
 
 {% if not movimenti %}
-  <div class="vuoto">
+  <div class="vuoto" role="alert">
     <h2>Nessun movimento in questo periodo</h2>
     <p>Appena registri un carico o uno scarico lo troverai qui.</p>
     <a href="/movimenti/scarico" class="btn btn-primario">Vai allo scarico</a>
@@ -101,6 +101,7 @@
           {% if movimento.tipo.value in ('CARICO', 'SCARICO') %}
             <form method="post" action="/movimenti/{{ movimento.id }}/storna"
                   hx-post="/movimenti/{{ movimento.id }}/storna"
+                  hx-disabled-elt="find button"
                   onsubmit="return confirm('Stornare il movimento n. {{ movimento.id }}? Le giacenze tornano come erano.')">
               <button type="submit" class="btn-bottone btn-bottone-pericolo">Storna</button>
             </form>
@@ -117,8 +118,8 @@
       {% if movimento.note %}<p class="documento-note">{{ movimento.note }}</p>{% endif %}
 
       <div id="doc-{{ movimento.id }}" class="documento-righe" hidden>
-        <div class="tabella-contenitore">
-          <table class="tabella">
+        <div class="tabella-contenitore tabella-contenitore-card">
+          <table class="tabella tabella-card">
             <thead>
               <tr>
                 <th class="col-qta">Qta'</th>

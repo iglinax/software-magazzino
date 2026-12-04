@@ -25,8 +25,8 @@
   </div>
 </div>
 
-<div class="tabella-contenitore">
-  <table class="tabella">
+<div class="tabella-contenitore tabella-contenitore-card">
+  <table class="tabella tabella-card">
     <thead>
       <tr>
         <th class="col-codice">Codice</th>
@@ -43,10 +43,10 @@
       {% for oggetto in oggetti %}
         {% set disp = disponibilita.get(oggetto.id) %}
         <tr class="{{ 'riga-sotto-scorta' if oggetto.scorta_minima is not none and oggetto.giacenza <= oggetto.scorta_minima }}">
-          <td class="col-codice">
+          <td class="col-codice" data-label="Codice">
             <a href="/oggetti/{{ oggetto.id }}" class="link-codice mono">{{ oggetto.codice }}</a>
           </td>
-          <td>
+          <td data-label="Descrizione">
             {{ oggetto.descrizione }}
             {% if not oggetto.attivo %}<span class="etichetta etichetta-spento">disattivato</span>{% endif %}
             {% if disp and oggetto.e_fantasma and disp.quantita == 0 %}
@@ -55,15 +55,15 @@
               </div>
             {% endif %}
           </td>
-          <td class="col-tipo">{{ tipo_etichetta(oggetto) }}</td>
-          <td class="col-barcode mono">{{ oggetto.barcode or '' }}</td>
-          <td class="col-fornitore">{{ (oggetto.fornitore[:24] ~ '…') if oggetto.fornitore and oggetto.fornitore|length > 24 else (oggetto.fornitore or '—') }}</td>
-          <td class="col-qta">
+          <td class="col-tipo" data-label="Tipo">{{ tipo_etichetta(oggetto) }}</td>
+          <td class="col-barcode mono" data-label="Codice a barre">{{ oggetto.barcode or '' }}</td>
+          <td class="col-fornitore" data-label="Fornitore">{{ (oggetto.fornitore[:24] ~ '…') if oggetto.fornitore and oggetto.fornitore|length > 24 else (oggetto.fornitore or '—') }}</td>
+          <td class="col-qta" data-label="Giacenza">
             {% if oggetto.e_fantasma %}<span class="testo-vuoto-inline">&mdash;</span>
             {% elif oggetto.giacenza < 0 %}<span class="pill pill-negativo">{{ oggetto.giacenza }}</span>
             {% else %}<span class="mono">{{ oggetto.giacenza }}</span>{% endif %}
           </td>
-          <td class="col-qta">
+          <td class="col-qta" data-label="Disponibile">
             {% if oggetto.e_fantasma %}
               {% if disp and disp.quantita > 0 %}
                 <span class="pill pill-ok">{{ disp.quantita }}</span>
@@ -74,7 +74,7 @@
               <span class="testo-vuoto-inline">&mdash;</span>
             {% endif %}
           </td>
-          <td class="col-qta mono">
+          <td class="col-qta mono" data-label="Prezzo">
             {% if oggetto.prezzo is not none %}{{ "%.2f"|format(oggetto.prezzo) }} &euro;{% else %}&mdash;{% endif %}
           </td>
         </tr>

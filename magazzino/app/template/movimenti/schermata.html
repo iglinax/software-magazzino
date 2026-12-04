@@ -163,12 +163,15 @@
   <div id="esito-operazione"></div>
 </div>
 
-<div id="area-ricerca" class="area-ricerca" hidden>
+<div id="area-ricerca" class="area-ricerca" role="dialog" aria-modal="true"
+     aria-label="Cerca a mano" hidden>
   <div class="area-ricerca-testa">
     <input type="search" id="input-ricerca" class="campo-ricerca"
-           placeholder="Codice o descrizione&hellip;" autocomplete="off">
+           placeholder="Codice o descrizione&hellip;" autocomplete="off"
+           aria-label="Codice o descrizione">
     <button type="button" id="btn-chiudi-ricerca" class="btn btn-secondario">Chiudi</button>
   </div>
-  <ul id="risultati-ricerca" class="lista-risultati"></ul>
+  <p id="stato-ricerca" class="aiuto" role="status" aria-live="polite" hidden>Cerco&hellip;</p>
+  <ul id="risultati-ricerca" class="lista-risultati" aria-live="polite"></ul>
 </div>
 {% endblock %}

@@ -72,6 +72,14 @@
   {% block contenuto %}{% endblock %}
 </main>
 
+<nav class="nav-mobile" aria-label="Navigazione rapida">
+  <a href="/" {% if percorso == '/' %}aria-current="page"{% endif %}>Dashboard</a>
+  <a href="/movimenti/scarico" {% if percorso.startswith('/movimenti/scarico') %}aria-current="page"{% endif %}>Scarico</a>
+  <a href="/movimenti/carico" {% if percorso.startswith('/movimenti/carico') %}aria-current="page"{% endif %}>Carico</a>
+  <a href="/report/giacenze" {% if percorso.startswith('/report') %}aria-current="page"{% endif %}>Giacenze</a>
+  <a href="/storico" {% if percorso.startswith('/storico') %}aria-current="page"{% endif %}>Storico</a>
+</nav>
+
 <footer class="pie">
   <p>Server locale &middot; database su questo PC &middot; nessun dato esce dall'azienda</p>
 </footer>

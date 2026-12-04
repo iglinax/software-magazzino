@@ -51,13 +51,15 @@
 <section class="sezione">
   <div class="sezione-testa">
     <h2>Aggiungi un componente</h2>
+    <span id="stato-ricerca-distinta" class="indicatore-caricamento" role="status">Cerco&hellip;</span>
   </div>
 
   <form class="barra-ricerca"
         hx-get="/oggetti/{{ oggetto.id }}/distinta/cerca"
         hx-trigger="input changed delay:250ms, search"
         hx-target="#risultati-ricerca"
-        hx-swap="innerHTML">
+        hx-swap="innerHTML"
+        hx-indicator="#stato-ricerca-distinta">
     <input type="search"
            name="q"
            class="campo-ricerca"

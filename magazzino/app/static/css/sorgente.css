@@ -255,6 +255,11 @@
     flex-wrap: wrap;
   }
 
+  /* Navigation Bar MD3: solo su telefono (regole nel media query in fondo). */
+  .nav-mobile {
+    display: none;
+  }
+
   .nav-voce {
     display: inline-flex;
     align-items: center;
@@ -479,6 +484,27 @@
     border-color: var(--pericolo);
   }
 
+  /* Stato premuto: sui telefoni il feedback tattile deve essere visibile. */
+  .btn:active,
+  .btn-bottone:active,
+  .nav-voce:active,
+  .nav-mobile a:active {
+    transform: translateY(1px);
+    filter: brightness(0.92);
+  }
+
+  /* Il campo dice chiaramente quando e' attivo, non solo con l'outline
+     globale: evita doppi invii e scritture nel campo sbagliato. */
+  .campo input:focus,
+  .campo select:focus,
+  .campo textarea:focus,
+  .campo-ricerca:focus,
+  .campo-filtro:focus {
+    border-color: var(--md-sys-color-primary);
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 1px;
+  }
+
   /* --- campi ------------------------------------------------------------ */
 
   .barra-ricerca {
@@ -615,6 +641,7 @@
   /* --- tabelle ---------------------------------------------------------- */
 
   .tabella-contenitore {
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--md-sys-color-outline-variant);
     border-radius: var(--md-sys-shape-corner-medium);
@@ -696,6 +723,17 @@
   }
   .link-codice:hover {
     text-decoration: underline;
+  }
+
+  /* I codici sono identificatori: non devono spezzarsi a meta' riga. */
+  .link-codice,
+  .col-codice,
+  .mono {
+    white-space: nowrap;
+  }
+  .col-codice {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* --- etichette e pastiglie -------------------------------------------- */
@@ -1836,5 +1874,132 @@
 
   .col-contato {
     width: 64px;
+  }
+
+  /* --- Navigation Bar MD3 ------------------------------------------------- */
+
+  /* Sopra resta solo il pulsante del menu: le destinazioni principali
+     passano nella barra in basso, raggiungibile col pollice. */
+  .navigazione-principale {
+    order: 1;
+    width: auto;
+    margin-left: auto;
+  }
+  .navigazione-principale > .nav-voce {
+    display: none;
+  }
+
+  .nav-mobile {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background-color: var(--md-sys-color-surface-container);
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    box-shadow: var(--md-sys-elevation-2);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .nav-mobile a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 64px;
+    padding: 6px 2px;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-type-label-small-size);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .nav-mobile a[aria-current="page"] {
+    color: var(--md-sys-color-primary);
+    background-color: var(--md-sys-color-primary-container);
+  }
+  .contenuto {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .pie {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* --- tabelle -> card ---------------------------------------------------- */
+
+  .tabella-contenitore-card {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .tabella-card {
+    display: block;
+    border: 0;
+  }
+  .tabella-card thead {
+    display: none;
+  }
+  .tabella-card tbody {
+    display: block;
+  }
+  .tabella-card tr {
+    display: block;
+    margin-bottom: 12px;
+    padding: 4px 12px;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-medium);
+    background-color: var(--md-sys-color-surface);
+  }
+  .tabella-card td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 44px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
+  .tabella-card td:last-child {
+    border-bottom: 0;
+  }
+  .tabella-card td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-type-label-small-size);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .tabella-card td:empty::before {
+    content: '';
+  }
+  .tabella-card .col-azioni {
+    text-align: right;
+  }
+  .tabella-card .col-azioni::before {
+    content: '';
+  }
+
+  /* Le tabelle che restano scrollabili devono dirlo. */
+  .tabella-contenitore::after {
+    content: 'Scorri \2192';
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    z-index: 1;
+    padding: 2px 6px;
+    border-radius: var(--md-sys-shape-corner-small);
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-type-label-small-size);
+    font-weight: 700;
+    pointer-events: none;
+  }
+  .tabella-contenitore-card::after {
+    display: none;
   }
 }

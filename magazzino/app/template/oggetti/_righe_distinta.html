@@ -8,8 +8,8 @@
     usa la ricerca qui sotto per aggiungere i pezzi che lo compongono.
   </p>
 {% else %}
-  <div class="tabella-contenitore">
-    <table class="tabella">
+  <div class="tabella-contenitore tabella-contenitore-card">
+    <table class="tabella tabella-card">
       <thead>
         <tr>
           <th class="col-qta">Qta' per pezzo</th>
@@ -22,7 +22,7 @@
       <tbody>
         {% for componente in oggetto.componenti %}
           <tr>
-            <td class="col-qta">
+            <td class="col-qta" data-label="Quantita'">
               <form hx-post="/oggetti/{{ oggetto.id }}/distinta/quantità/{{ componente.id }}"
                     hx-target="#tabella-distinta"
                     hx-swap="innerHTML"
@@ -39,11 +39,11 @@
                 <button type="submit" class="btn-bottone">Salva</button>
               </form>
             </td>
-            <td class="col-codice">
+            <td class="col-codice" data-label="Codice">
               <a href="/oggetti/{{ componente.figlio.id }}" class="link-codice mono">{{ componente.figlio.codice }}</a>
             </td>
-            <td>{{ componente.figlio.descrizione }}</td>
-            <td class="col-tipo">
+            <td data-label="Descrizione">{{ componente.figlio.descrizione }}</td>
+            <td class="col-tipo" data-label="Tipo">
               {% if not componente.figlio.e_assemblaggio %}
                 <span class="etichetta etichetta-parte">Ricambio</span>
               {% elif componente.figlio.stoccato %}
@@ -52,10 +52,11 @@
                 <span class="etichetta etichetta-fantasma">Ass. fantasma</span>
               {% endif %}
             </td>
-            <td class="col-azioni">
+            <td class="col-azioni" data-label="Azioni">
               <form hx-post="/oggetti/{{ oggetto.id }}/distinta/rimuovi/{{ componente.id }}"
                     hx-target="#tabella-distinta"
                     hx-swap="innerHTML"
+                    hx-disabled-elt="find button"
                     hx-confirm="Rimuovere {{ componente.figlio.codice }} dalla distinta?">
                 <button type="submit" class="btn-bottone btn-bottone-pericolo">Rimuovi</button>
               </form>

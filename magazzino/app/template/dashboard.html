@@ -68,8 +68,8 @@
   </div>
 
   {% if ultimi %}
-    <div class="tabella-contenitore">
-      <table class="tabella">
+    <div class="tabella-contenitore tabella-contenitore-card">
+      <table class="tabella tabella-card">
         <thead>
           <tr>
             <th class="col-data">Quando</th>
@@ -81,28 +81,28 @@
         <tbody>
           {% for movimento in ultimi %}
             <tr>
-              <td class="col-data">{{ movimento.data.strftime('%d/%m %H:%M') }}</td>
-              <td class="col-tipo">
+              <td class="col-data" data-label="Quando">{{ movimento.data.strftime('%d/%m %H:%M') }}</td>
+              <td class="col-tipo" data-label="Tipo">
                 <span class="etichetta etichetta-{{ movimento.tipo.value | lower }}">{{ movimento.etichetta_tipo }}</span>
                 {% if movimento.forzato %}
                   <span class="etichetta etichetta-forzato">Forzato</span>
                 {% endif %}
               </td>
-              <td>
+              <td data-label="Contenuto">
                 {% for riga in movimento.righe if riga.riga_padre_id is none %}
                   <a href="/oggetti/{{ riga.oggetto.id }}" class="mono link-codice">
                     {{ riga.quantita }}&times; {{ riga.oggetto.codice }}
                   </a>{{ ', ' if not loop.last }}
                 {% endfor %}
               </td>
-              <td class="col-riferimento">{{ movimento.riferimento or '' }}</td>
+              <td class="col-riferimento" data-label="Riferimento">{{ movimento.riferimento or '' }}</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   {% else %}
-    <p class="testo-vuoto">
+    <p class="testo-vuoto" role="status">
       Ancora nessun movimento. Parti da uno <a href="/movimenti/scarico">scarico</a> o da un
       <a href="/movimenti/carico">carico</a>.
     </p>

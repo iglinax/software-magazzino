@@ -53,6 +53,7 @@
               <form hx-post="/macchine/{{ macchina.id }}/rimuovi/{{ componente.id }}"
                     hx-target="#tabella-distinta"
                     hx-swap="innerHTML"
+                    hx-disabled-elt="find button"
                     hx-confirm="Rimuovere {{ componente.oggetto.codice }} dal modello?">
                 <button type="submit" class="btn-bottone btn-bottone-pericolo">Rimuovi</button>
               </form>
