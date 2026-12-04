@@ -15,6 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   {% endif %}
   <script src="/static/js/htmx.min.js?v={{ versione_static }}" defer></script>
+  <script src="/static/js/motion.js?v={{ versione_static }}" defer></script>
   <script src="/static/js/menu.js?v={{ versione_static }}" defer></script>
 {% block scripti %}{% endblock %}
 </head>
@@ -67,7 +68,7 @@
   </div>
 </header>
 
-<main id="contenuto" class="contenuto">
+<main id="contenuto" class="contenuto text-body-large">
   {% block contenuto %}{% endblock %}
 </main>
 

@@ -2,6 +2,15 @@
 
 @source "../template/**/*.html";
 
+/* Roboto e' servito localmente: nessuna richiesta esce dall'azienda. */
+@font-face {
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/roboto-latin-variable.woff2") format("woff2");
+}
+
 /*
  * Legibilita' in magazzino.
  *
@@ -34,13 +43,52 @@
   --md-sys-color-on-surface-variant: #334155;
   --md-sys-color-outline: #94a3b8;
   --md-sys-color-outline-variant: #cbd5e1;
+  /* Forme MD3: nomi estesi, con i vecchi alias ancora validi. */
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-xs: 4px;
   --md-sys-shape-corner-small: 8px;
   --md-sys-shape-corner-medium: 12px;
   --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-xl: 28px;
   --md-sys-shape-corner-full: 9999px;
-  --md-sys-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
-  --md-sys-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-  --md-sys-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --md-sys-shape-corner-sm: var(--md-sys-shape-corner-small);
+  --md-sys-shape-corner-md: var(--md-sys-shape-corner-medium);
+  --md-sys-shape-corner-lg: var(--md-sys-shape-corner-large);
+
+  /* Elevazione MD3: level0..5, con i vecchi alias -1/-2/-3. */
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-level2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-level3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --md-sys-elevation-level4: 0 6px 10px 4px rgba(0, 0, 0, 0.15), 0 2px 3px rgba(0, 0, 0, 0.3);
+  --md-sys-elevation-level5: 0 8px 12px 6px rgba(0, 0, 0, 0.15), 0 4px 4px rgba(0, 0, 0, 0.3);
+  --md-sys-elevation-1: var(--md-sys-elevation-level1);
+  --md-sys-elevation-2: var(--md-sys-elevation-level2);
+  --md-sys-elevation-3: var(--md-sys-elevation-level3);
+
+  /* Motion MD3. */
+  --md-sys-motion-duration-short1: 100ms;
+  --md-sys-motion-duration-medium2: 200ms;
+  --md-sys-motion-duration-long2: 300ms;
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-accelerate: cubic-bezier(0.3, 0, 1, 1);
+
+  /* Tipografia MD3: scala adattata alle misure gia' usate in magazzino.
+     I valori restano quelli attuali per non perdere leggibilita' a 450 nit. */
+  --md-sys-type-font: "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --md-sys-type-display-small-size: 36px;
+  --md-sys-type-headline-small-size: 26px;
+  --md-sys-type-headline-small-line-height: 1.15;
+  --md-sys-type-title-large-size: 22px;
+  --md-sys-type-title-medium-size: 18px;
+  --md-sys-type-title-small-size: 15px;
+  --md-sys-type-body-large-size: 16px;
+  --md-sys-type-body-medium-size: 14px;
+  --md-sys-type-body-small-size: 12px;
+  --md-sys-type-label-large-size: 14px;
+  --md-sys-type-label-medium-size: 13px;
+  --md-sys-type-label-small-size: 11px;
 
   /* Compatibilita' con il codice esistente */
   --inchiostro: var(--md-sys-color-on-surface);
@@ -83,6 +131,25 @@
   }
 }
 
+/* Chi ha disattivato le animazioni non deve aspettare transizioni ne'
+   movimento: HTMX compreso (vedi js/motion.js). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --md-sys-motion-duration-short1: 0ms;
+    --md-sys-motion-duration-medium2: 0ms;
+    --md-sys-motion-duration-long2: 0ms;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -91,7 +158,7 @@
   body {
     background-color: var(--carta);
     color: var(--inchiostro);
-    font-family: "Roboto", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-family: var(--md-sys-type-font);
   }
 
   /* Focus ben visibile: si naviga anche senza mouse. */
@@ -117,6 +184,26 @@
     padding: 12px 16px;
     border: 2px solid var(--accento);
   }
+
+  /* --- scala tipografica MD3 -------------------------------------------- */
+
+  .text-display-small {
+    font-size: var(--md-sys-type-display-small-size);
+    line-height: 1.2;
+  }
+  .text-headline-small {
+    font-size: var(--md-sys-type-headline-small-size);
+    line-height: var(--md-sys-type-headline-small-line-height);
+  }
+  .text-title-large { font-size: var(--md-sys-type-title-large-size); }
+  .text-title-medium { font-size: var(--md-sys-type-title-medium-size); }
+  .text-title-small { font-size: var(--md-sys-type-title-small-size); }
+  .text-body-large { font-size: var(--md-sys-type-body-large-size); }
+  .text-body-medium { font-size: var(--md-sys-type-body-medium-size); }
+  .text-body-small { font-size: var(--md-sys-type-body-small-size); }
+  .text-label-large { font-size: var(--md-sys-type-label-large-size); }
+  .text-label-medium { font-size: var(--md-sys-type-label-medium-size); }
+  .text-label-small { font-size: var(--md-sys-type-label-small-size); }
 
   /* --- testata ---------------------------------------------------------- */
 
@@ -154,10 +241,10 @@
     line-height: 1.2;
   }
   .marchio-testo strong {
-    font-size: 15px;
+    font-size: var(--md-sys-type-title-small-size);
   }
   .marchio-testo small {
-    font-size: 11px;
+    font-size: var(--md-sys-type-label-small-size);
     color: var(--md-sys-color-on-surface-variant);
   }
 
@@ -176,9 +263,9 @@
     border-radius: var(--md-sys-shape-corner-full);
     color: var(--md-sys-color-on-surface);
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--md-sys-type-label-large-size);
     text-decoration: none;
-    transition: background-color 0.2s ease;
+    transition: background-color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard);
   }
   .nav-voce:hover {
     background-color: var(--md-sys-color-surface-container-high);
@@ -254,7 +341,7 @@
   }
 
   .indicatore-https {
-    font-size: 11px;
+    font-size: var(--md-sys-type-label-small-size);
     font-weight: 700;
     letter-spacing: 0.4px;
     padding: 5px 9px;
@@ -276,7 +363,7 @@
     border-top: 1px solid var(--md-sys-color-outline-variant);
     padding: 16px;
     text-align: center;
-    font-size: 12px;
+    font-size: var(--md-sys-type-body-small-size);
     color: var(--md-sys-color-on-surface-variant);
   }
 
@@ -290,20 +377,20 @@
   }
 
   .titolo-pagina {
-    font-size: 26px;
+    font-size: var(--md-sys-type-headline-small-size);
     font-weight: 800;
     letter-spacing: -0.4px;
-    line-height: 1.15;
+    line-height: var(--md-sys-type-headline-small-line-height);
   }
 
   .sottotitolo {
     color: var(--md-sys-color-on-surface-variant);
-    font-size: 14px;
+    font-size: var(--md-sys-type-body-medium-size);
     margin-top: 2px;
   }
 
   .percorso {
-    font-size: 12px;
+    font-size: var(--md-sys-type-body-small-size);
     color: var(--md-sys-color-on-surface-variant);
     margin-bottom: 4px;
   }
@@ -329,10 +416,11 @@
     border-radius: var(--md-sys-shape-corner-full);
     border: 2px solid transparent;
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--md-sys-type-label-large-size);
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: background-color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard),
+      box-shadow var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard);
   }
 
   .btn-primario {
@@ -377,7 +465,7 @@
     border-radius: 6px;
     background-color: var(--carta);
     color: var(--inchiostro);
-    font-size: 13px;
+    font-size: var(--md-sys-type-label-medium-size);
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -408,7 +496,7 @@
     border-radius: 8px;
     background-color: var(--carta);
     color: var(--inchiostro);
-    font-size: 16px;
+    font-size: var(--md-sys-type-body-large-size);
   }
   .campo-ricerca {
     flex: 1 1 280px;
@@ -431,7 +519,7 @@
 
   .campo label {
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--md-sys-type-body-medium-size);
   }
 
   .campo input[type="text"],
@@ -445,7 +533,7 @@
     border-radius: var(--md-sys-shape-corner-small);
     background-color: var(--carta);
     color: var(--inchiostro);
-    font-size: 16px;
+    font-size: var(--md-sys-type-body-large-size);
     font-family: inherit;
     width: 100%;
   }
@@ -474,11 +562,11 @@
   .messaggio-errore {
     color: var(--pericolo);
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--md-sys-type-label-medium-size);
   }
 
   .aiuto {
-    font-size: 12px;
+    font-size: var(--md-sys-type-body-small-size);
     color: var(--md-sys-color-on-surface-variant);
     line-height: 1.4;
   }
@@ -506,7 +594,7 @@
   }
   .etichetta-casella small {
     color: var(--md-sys-color-on-surface-variant);
-    font-size: 13px;
+    font-size: var(--md-sys-type-label-medium-size);
     line-height: 1.45;
     font-weight: 400;
   }
@@ -536,13 +624,13 @@
   .tabella {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: var(--md-sys-type-body-medium-size);
   }
 
   .tabella thead th {
     background-color: var(--md-sys-color-surface-container);
     text-align: left;
-    font-size: 12px;
+    font-size: var(--md-sys-type-body-small-size);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: var(--md-sys-color-on-surface-variant);
@@ -596,7 +684,7 @@
 
   .mono {
     font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-    font-size: 13px;
+    font-size: var(--md-sys-type-label-medium-size);
   }
 
   .link-codice {
@@ -604,7 +692,7 @@
     font-weight: 700;
     text-decoration: none;
     font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-    font-size: 13px;
+    font-size: var(--md-sys-type-label-medium-size);
   }
   .link-codice:hover {
     text-decoration: underline;
@@ -616,7 +704,7 @@
     display: inline-block;
     padding: 4px 8px;
     border-radius: var(--md-sys-shape-corner-small);
-    font-size: 11px;
+    font-size: var(--md-sys-type-label-small-size);
     font-weight: 700;
     letter-spacing: 0.3px;
     white-space: nowrap;
@@ -666,7 +754,7 @@
     padding: 6px 10px;
     border-radius: var(--md-sys-shape-corner-small);
     font-weight: 800;
-    font-size: 14px;
+    font-size: var(--md-sys-type-label-large-size);
   }
   .pill-ok {
     background-color: var(--md-sys-color-tertiary-container);
@@ -685,7 +773,7 @@
   }
 
   .nota-limitante {
-    font-size: 12px;
+    font-size: var(--md-sys-type-body-small-size);
     color: var(--pericolo);
     margin-top: 2px;
   }
@@ -711,7 +799,7 @@
   }
 
   .etichetta-scheda {
-    font-size: 11px;
+    font-size: var(--md-sys-type-label-small-size);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -719,7 +807,7 @@
   }
 
   .valore-scheda {
-    font-size: 15px;
+    font-size: var(--md-sys-type-title-small-size);
     font-weight: 600;
   }
 
@@ -737,7 +825,7 @@
   }
 
   .sezione-testa h2 {
-    font-size: 18px;
+    font-size: var(--md-sys-type-title-medium-size);
     font-weight: 800;
   }
 
@@ -772,12 +860,12 @@
 
   .testa-richiudibile-testo {
     font-weight: 700;
-    font-size: 15px;
+    font-size: var(--md-sys-type-title-small-size);
   }
 
   /* come le altre teste di sezione della pagina */
   .testa-richiudibile-titolo .testa-richiudibile-testo {
-    font-size: 18px;
+    font-size: var(--md-sys-type-title-medium-size);
     font-weight: 800;
   }
 
@@ -795,7 +883,7 @@
     border-right: 3px solid var(--inchiostro);
     border-bottom: 3px solid var(--inchiostro);
     transform: rotate(45deg);
-    transition: transform 0.15s ease;
+    transition: transform var(--md-sys-motion-duration-short1) var(--md-sys-motion-easing-standard);
   }
 
   /* chiusa: la freccia punta a destra, non in basso */
@@ -1696,7 +1784,7 @@
   }
 
   .titolo-pagina {
-    font-size: 22px;
+    font-size: var(--md-sys-type-title-large-size);
   }
 
   .navigazione-principale {
