@@ -1956,11 +1956,21 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    /* Piu' codici nella stessa cella (es. "10x MV-BAS, 10x MV-EST") non
+       devono allargare la pagina: vanno a capo dentro la card. */
+    flex-wrap: wrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
     width: auto !important;
     max-width: none !important;
     min-height: 44px;
     padding: 8px 0;
     border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
+  .tabella-card .link-codice,
+  .tabella-card .mono {
+    white-space: normal;
+    min-width: 0;
   }
   .tabella-card td:last-child {
     border-bottom: 0;
