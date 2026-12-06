@@ -1458,7 +1458,9 @@
     background-color: var(--carta);
     border-top: 3px solid var(--inchiostro);
     box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.18);
-    z-index: 50;
+    /* Deve stare sopra la navigation bar: sotto di essa l'input da vuoto
+       non si vedeva finche' non arrivavano i risultati. */
+    z-index: 70;
     display: flex;
     flex-direction: column;
   }
@@ -1923,6 +1925,13 @@
   }
   .pie {
     padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Il pannello di ricerca sta completamente sopra la dock, anche quando
+     e' vuoto: l'input deve comparire subito dopo il tap su "Cerca a mano". */
+  .area-ricerca {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(70vh - 64px - env(safe-area-inset-bottom, 0px));
   }
 
   /* --- tabelle -> card ---------------------------------------------------- */
