@@ -67,6 +67,17 @@
       <span class="testo-vuoto-inline" id="stato-lettore">pronto</span>
     </div>
 
+    <div style="margin-bottom: 12px; display: flex; gap: 16px; align-items: center;">
+      <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--md-sys-type-body-medium-size);">
+        <input type="radio" name="modo-scanner" value="continua" checked>
+        Lettura continua
+      </label>
+      <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: var(--md-sys-type-body-medium-size);">
+        <input type="radio" name="modo-scanner" value="singolo">
+        Un solo codice
+      </label>
+    </div>
+
     <div class="riga-azioni">
       <button type="button" id="btn-scansiona" class="btn btn-primario btn-grande">
         Scansiona

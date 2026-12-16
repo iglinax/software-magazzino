@@ -180,6 +180,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- scanner --------------------------------------------------------------
 
   async function apriScanner() {
+    const modoRadio = document.querySelector('input[name="modo-scanner"]:checked');
+    const modo = modoRadio ? modoRadio.value : 'continua';
+
     $('area-video').hidden = false;
     $('btn-scansiona').disabled = true;
     feedbackScansione('Avvio della fotocamera…', 'info');
@@ -196,6 +199,10 @@ document.addEventListener('DOMContentLoaded', () => {
         appenaLettuto = { codice, ora };
 
         aggiungiDaCodice(codice, 1);
+
+        if (modo === 'singolo') {
+          chiudiScanner();
+        }
       },
       (messaggio) => {
         feedbackScansione(messaggio, 'errore');

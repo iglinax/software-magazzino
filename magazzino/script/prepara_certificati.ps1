@@ -111,11 +111,18 @@ $fileCA = Join-Path $cartellaCert 'rootCA.pem'
 Write-Passo 'Generazione del certificato del server'
 # Gli indirizzi IP si passano come argomenti normali: mkcert li inserisce tra i
 # SAN del certificato. Senza questo Chrome sul telefono rifiuta la connessione.
-$codice = Invoke-Mkcert @(
+$tailscaleIp = & tailscale ip -4 2>$null
+if ($tailscaleIp) { $tailscaleIp = $tailscaleIp.Trim() }
+
+$argsMkcert = @(
   '-cert-file', $certificato,
   '-key-file', $chiave,
   $IndirizzoIp, 'localhost', '127.0.0.1', "$env:COMPUTERNAME.local"
 )
+if ($tailscaleIp) {
+  $argsMkcert += $tailscaleIp
+}
+$codice = Invoke-Mkcert $argsMkcert
 
 if ($codice -ne 0) {
   throw 'Generazione del certificato fallita.'

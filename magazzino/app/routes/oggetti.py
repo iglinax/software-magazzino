@@ -14,7 +14,14 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.config import impostazioni
 from app.database import get_sessione
-from app.modelli import Componente, Oggetto, TipoOggetto
+from app.modelli import (
+    CausaleCarico,
+    Componente,
+    Oggetto,
+    TipoMovimento,
+    TipoOggetto,
+    OrigineMovimento,
+)
 from app.servizi.distinte import (
     CicloInDistinta,
     RigaAlbero,
@@ -24,6 +31,7 @@ from app.servizi.distinte import (
     disponibilita_bulk,
     percorso_fino_a,
 )
+from app.servizi.movimenti import RigaEffetto, RigaRichiesta, _registra
 from app.templates import pagina
 
 router = APIRouter()
@@ -48,6 +56,7 @@ class DatiOggetto(BaseModel):
     prezzo: str = Form("")
     fornitore: str = Form("")
     note: str = Form("")
+    giacenza: int = Form(0)
 
     def tipo_valido(self) -> TipoOggetto:
         return TipoOggetto(self.tipo) if self.tipo in ("PARTE", "ASSEMBLAGGIO") else TipoOggetto.PARTE
@@ -162,10 +171,31 @@ def crea_oggetto(richiesta: Request, dati: FormDati, sessione: Session = Depends
         prezzo=_prezzo(dati.prezzo),
         fornitore=dati.fornitore.strip() or None,
         note=dati.note.strip() or None,
-        giacenza=0,
     )
     sessione.add(oggetto)
     sessione.flush()
+
+    # Se e' indicata una giacenza iniziale, la registra come movimento di carico
+    # invece di impostare il campo a mano: il registro dei movimenti e' l'unica
+    # fonte di verità per le giacenze.
+    if dati.giacenza and dati.giacenza > 0:
+        _registra(
+            sessione,
+            tipo=TipoMovimento.CARICO,
+            righe=[RigaRichiesta(oggetto_id=oggetto.id, quantita=dati.giacenza)],
+            effetti=[
+                RigaEffetto(
+                    oggetto_id=oggetto.id,
+                    quantita=dati.giacenza,
+                    richiesta_oggetto_id=oggetto.id,
+                )
+            ],
+            quantita_richiesta={oggetto.id: dati.giacenza},
+            causale=CausaleCarico.ARRIVO_MERCE,
+            riferimento="Creazione articolo",
+            note=f"Giacenza iniziale per {dati.descrizione}",
+            origine=OrigineMovimento.MANUALE,
+        )
 
     # Se nasce come assemblaggio si va subito alla distinta: è il passo
     # successivo naturale, e evita una pagina di dettaglio vuota.
@@ -221,6 +251,7 @@ def modifica_oggetto(
     oggetto.prezzo = _prezzo(dati.prezzo)
     oggetto.fornitore = dati.fornitore.strip() or None
     oggetto.note = dati.note.strip() or None
+    oggetto.giacenza = dati.giacenza
 
     return RedirectResponse(f"/oggetti/{oggetto.id}", status_code=303)
 
@@ -520,6 +551,7 @@ def _da_oggetto(oggetto: Oggetto) -> DatiOggetto:
         prezzo="" if oggetto.prezzo is None else str(oggetto.prezzo),
         fornitore=oggetto.fornitore or "",
         note=oggetto.note or "",
+        giacenza=oggetto.giacenza,
     )
 
 
@@ -579,5 +611,8 @@ def _valida(dati: DatiOggetto, sessione: Session, *, ignora_id: int | None = Non
 
     if dati.fornitore.strip() and len(dati.fornitore.strip()) > 255:
         errori["fornitore"] = "Il fornitore è troppo lungo (massimo 255 caratteri)."
+
+    if dati.giacenza < 0:
+        errori["giacenza"] = "La giacenza non puo' essere negativa."
 
     return errori

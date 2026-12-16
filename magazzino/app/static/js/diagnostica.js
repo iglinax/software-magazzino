@@ -93,6 +93,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let avviato = false;
 
   $('btn-avvia').addEventListener('click', async () => {
+    const modoRadio = document.querySelector('input[name="modo-scanner-diag"]:checked');
+    const modo = modoRadio ? modoRadio.value : 'continua';
+
     $('area-video').hidden = false;
     $('esito-lettura').hidden = false;
     $('esito-lettura').textContent = 'Avvio della fotocamera…';
@@ -107,6 +110,13 @@ document.addEventListener('DOMContentLoaded', () => {
         $('esito-lettura').textContent = 'Codice letto: ' + codice;
         $('esito-lettura').className = 'avviso avviso-ok';
         if (navigator.vibrate) navigator.vibrate(60);
+
+        if (modo === 'singolo') {
+          LettoreBarcode.ferma();
+          $('area-video').hidden = true;
+          $('btn-ferma').hidden = true;
+          $('btn-avvia').disabled = false;
+        }
       },
       (messaggio) => {
         $('esito-lettura').textContent = messaggio;

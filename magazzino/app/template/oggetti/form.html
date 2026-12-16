@@ -2,7 +2,10 @@
 {% block titolo %}{{ 'Modifica' if oggetto else 'Nuovo articolo' }} &middot; {{ nome_app }}{% endblock %}
 
 {% block scripti %}
+<script src="/static/js/zxing.min.js?v={{ versione_static }}" defer></script>
+<script src="/static/js/lettore-barcode.js?v={{ versione_static }}" defer></script>
 <script src="/static/js/richiudibile.js?v={{ versione_static }}" defer></script>
+<script src="/static/js/oggetti-form.js?v={{ versione_static }}" defer></script>
 {% endblock %}
 
 {% block contenuto %}
@@ -30,8 +33,13 @@
   <div class="scheda-griglia">
     <div class="campo {% if errori.codice %}campo-errore{% endif %}">
       <label for="codice">Codice interno *</label>
-      <input type="text" id="codice" name="codice" required maxlength="64"
-             value="{{ dati.codice }}" autocomplete="off">
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <input type="text" id="codice" name="codice" required maxlength="64"
+               value="{{ dati.codice }}" autocomplete="off" class="mono" style="flex: 1;">
+        <button type="button" id="btn-scansiona" class="btn btn-secondario" title="Scansiona con fotocamera">
+          Scansiona
+        </button>
+      </div>
       {% if errori.codice %}<p class="messaggio-errore">{{ errori.codice }}</p>{% endif %}
     </div>
 
@@ -41,6 +49,20 @@
              value="{{ dati.descrizione }}" autocomplete="off">
       {% if errori.descrizione %}<p class="messaggio-errore">{{ errori.descrizione }}</p>{% endif %}
     </div>
+
+    <div class="campo {% if errori.giacenza %}campo-errore{% endif %}">
+      <label for="giacenza">Giacenza iniziale</label>
+      <input type="number" id="giacenza" name="giacenza" min="0"
+             value="{{ dati.giacenza }}" class="mono">
+      <p class="aiuto">Quantita' disponibile subito dopo la creazione. Lascia 0 se non ne hai ancora.</p>
+      {% if errori.giacenza %}<p class="messaggio-errore">{{ errori.giacenza }}</p>{% endif %}
+    </div>
+
+    <div id="area-video" class="area-video campo-largo" hidden>
+      <video id="video" playsinline muted></video>
+      <div class="mirino" aria-hidden="true"></div>
+    </div>
+    <div id="esito-scansione" class="avviso avviso-info campo-largo" role="status" aria-live="polite" hidden></div>
 
     <div class="campo">
       <label for="tipo">Tipo *</label>
