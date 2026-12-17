@@ -318,6 +318,46 @@ def test_carico_di_fantasma_rifiutato_con_messaggio_chiaro(client, magazzino):
     assert "fantasma" in risposta.text
 
 
+def test_doppio_clic_sulla_conferma_registra_un_solo_movimento(client, magazzino):
+    """La stessa chiave non deve creare due movimenti."""
+    sessione = client.sessione
+    dati = {
+        "tipo_pagina": "carico",
+        "righe": carrello(sessione, (magazzino["vite"], 10)),
+        "chiave": "doppio-clic-test-1",
+    }
+
+    prima = client.post("/movimenti/conferma", data=dati)
+    seconda = client.post("/movimenti/conferma", data=dati)
+
+    assert prima.status_code == 200
+    assert seconda.status_code == 200
+    assert "Documento n." in prima.text and "Documento n." in seconda.text
+    assert giacenza(sessione, magazzino["vite"]) == 110
+    assert sessione.query(Movimento).count() == 5  # 4 carichi del fixture + 1
+
+
+def test_una_chiave_bloccata_puo_essere_riusata_per_forzare(client, magazzino):
+    """Un blocco non scrive: la chiave deve restare utilizzabile."""
+    sessione = client.sessione
+    dati = {
+        "tipo_pagina": "scarico",
+        "righe": carrello(sessione, (magazzino["esterno"], 40)),
+        "chiave": "riuso-dopo-blocco-test-1",
+    }
+
+    bloccata = client.post("/movimenti/conferma", data=dati)
+    assert bloccata.status_code == 409
+    assert giacenza(sessione, magazzino["esterno"]) == 10
+
+    forzata = client.post(
+        "/movimenti/conferma", data={**dati, "forzato": "true"}
+    )
+    assert forzata.status_code == 200
+    assert giacenza(sessione, magazzino["esterno"]) == -30
+    assert sessione.query(Movimento).count() == 5
+
+
 # --- storico ----------------------------------------------------------------
 
 
@@ -380,6 +420,30 @@ def test_storno_dallo_storico(client, magazzino):
     risposta = client.post(f"/movimenti/{movimento.id}/storna")
     assert risposta.status_code == 200
     assert giacenza(sessione, magazzino["vite"]) == 100
+
+
+def test_un_movimento_non_si_storna_due_volte(client, magazzino):
+    """Il doppio clic su Storna non deve riportare indietro le giacenze due volte."""
+    sessione = client.sessione
+    client.post(
+        "/movimenti/conferma",
+        data={
+            "tipo_pagina": "scarico",
+            "righe": carrello(sessione, (magazzino["vite"], 30)),
+        },
+    )
+    movimento = sessione.query(Movimento).order_by(Movimento.id.desc()).first()
+
+    prima = client.post(f"/movimenti/{movimento.id}/storna")
+    seconda = client.post(f"/movimenti/{movimento.id}/storna")
+
+    assert prima.status_code == 200
+    assert seconda.status_code == 400
+    assert giacenza(sessione, magazzino["vite"]) == 100
+    assert (
+        sessione.query(Movimento).filter(Movimento.storna_di == movimento.id).count()
+        == 1
+    )
 
 
 def test_stampa_storico(client, magazzino):

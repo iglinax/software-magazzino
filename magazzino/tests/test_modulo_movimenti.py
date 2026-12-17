@@ -217,8 +217,38 @@ function esci(messaggio) {
   if (conferma.corpo.indexOf('oggetto_id') < 0) {
     esci('la conferma non porta le righe del carrello');
   }
+  if (conferma.corpo.indexOf('chiave=') < 0) {
+    esci('la conferma non porta la chiave anti-doppione');
+  }
   if (elementi['esito-operazione'].innerHTML.indexOf('Registrato') < 0) {
     esci('la conferma non ha mostrato l\'esito');
+  }
+
+  // 4b. doppio clic: deve partire una sola richiesta di conferma
+  elementi['btn-ricerca'].click();
+  elementi['input-ricerca'].value = 'Vite';
+  elementi['input-ricerca'].dispatchEvent({
+    type: 'input',
+    target: elementi['input-ricerca'],
+  });
+  await attesa(400);
+  const risultati2 = elementi['risultati-ricerca'].figli;
+  const voce2 = risultati2[risultati2.length - 1];
+  if (!voce2) esci('la seconda ricerca non ha prodotto risultati');
+  voce2.figli[voce2.figli.length - 1].click();
+  await attesa(400);
+
+  const confermePrima = chiamate.filter(
+    (c) => c.url.indexOf('/movimenti/conferma') >= 0
+  ).length;
+  elementi['btn-conferma'].click();
+  elementi['btn-conferma'].click();
+  await attesa(500);
+  const confermeDopo = chiamate.filter(
+    (c) => c.url.indexOf('/movimenti/conferma') >= 0
+  ).length;
+  if (confermeDopo !== confermePrima + 1) {
+    esci('il doppio clic ha inviato ' + (confermeDopo - confermePrima) + ' conferme');
   }
 
   // 5. la sezione richiudibile deve aprirsi e chiudersi

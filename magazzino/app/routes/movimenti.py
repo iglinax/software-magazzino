@@ -17,7 +17,7 @@ import json
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -32,6 +32,8 @@ from app.modelli import (
     OrigineMovimento,
     TipoMovimento,
 )
+from app.servizi.idempotenza import Esito as EsitoIdempotenza
+from app.servizi.idempotenza import registro as idempotenze
 from app.servizi.movimenti import (
     ErroreMovimento,
     GiacenzaNegativa,
@@ -129,6 +131,14 @@ def anteprima(
 # --- conferma ---------------------------------------------------------------
 
 
+def _esito_movimento(richiesta: Request, tipo: TipoMovimento, risultato) -> Response:
+    return pagina(
+        richiesta,
+        "movimenti/_esito.html",
+        {"risultato": risultato, "tipo": tipo},
+    )
+
+
 @router.post("/movimenti/conferma", include_in_schema=False)
 def conferma(
     richiesta: Request,
@@ -138,6 +148,7 @@ def conferma(
     riferimento: str = Form(""),
     note: str = Form(""),
     forzato: bool = Form(False),
+    chiave: str = Form(""),
     sessione: Session = Depends(get_sessione),
 ):
     tipo = TIPI_PAGINA.get(tipo_pagina)
@@ -153,6 +164,30 @@ def conferma(
             stato=400,
         )
 
+    # La chiave arriva dal browser e identifica un singolo tentativo di
+    # conferma: due clic ravvicinati o un nuovo invio dopo un errore di rete
+    # devono produrre un solo movimento.
+    chiave = (chiave or "").strip()
+    if len(chiave) > 128:
+        chiave = ""
+
+    if chiave:
+        stato, gia_registrato = idempotenze.avvia(chiave)
+        if stato == "esistente" and gia_registrato is not None:
+            return _esito_movimento(richiesta, tipo, gia_registrato)
+        if stato == "in_corso":
+            return pagina(
+                richiesta,
+                "movimenti/_errore.html",
+                {
+                    "messaggio": (
+                        "Questa registrazione e' gia' in corso. Attendi qualche "
+                        "secondo e ricarica la pagina."
+                    )
+                },
+                stato=409,
+            )
+
     try:
         risultato = esegui(
             sessione,
@@ -164,7 +199,11 @@ def conferma(
             origine=OrigineMovimento.SCAN,
             forzato=forzato,
         )
+        # Il commit esplicito serve prima di ricordare la chiave: se il
+        # salvataggio fallisce, la chiave non deve risultare completata.
+        sessione.commit()
     except GiacenzaNegativa as errore:
+        idempotenze.libera(chiave)
         return pagina(
             richiesta,
             "movimenti/_errore.html",
@@ -176,15 +215,24 @@ def conferma(
             stato=409,
         )
     except ErroreMovimento as errore:
+        idempotenze.libera(chiave)
         return pagina(
             richiesta, "movimenti/_errore.html", {"messaggio": str(errore)}, stato=400
         )
+    except Exception:
+        idempotenze.libera(chiave)
+        raise
 
-    return pagina(
-        richiesta,
-        "movimenti/_esito.html",
-        {"risultato": risultato, "tipo": tipo},
-    )
+    if chiave:
+        idempotenze.completa(
+            chiave,
+            EsitoIdempotenza(
+                movimento_id=risultato.movimento_id,
+                forzato=risultato.forzato,
+            ),
+        )
+
+    return _esito_movimento(richiesta, tipo, risultato)
 
 
 # --- storico ----------------------------------------------------------------

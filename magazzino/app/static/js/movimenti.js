@@ -17,6 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let carrello = [];
   let scannerAperto = false;
   let appenaLettuto = null; // evita che uno scanner legga due volte lo stesso codice
+  let chiaveConferma = null; // identifica un tentativo, per non registrarlo due volte
+  let confermaInCorso = false;
 
   const $ = (id) => document.getElementById(id);
   const video = $('video');
@@ -51,6 +53,18 @@ document.addEventListener('DOMContentLoaded', () => {
     return carrello.find((r) => r.id === riga.id);
   }
 
+  function nuovaChiave() {
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+      return globalThis.crypto.randomUUID();
+    }
+    return 'k-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  }
+
+  // Il carrello e' cambiato: la prossima conferma e' un'altra operazione.
+  function dimenticaChiave() {
+    chiaveConferma = null;
+  }
+
   // --- carrello -------------------------------------------------------------
 
   function aggiungi(articolo, quantita = 1) {
@@ -60,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       carrello.push({ ...articolo, quantita });
     }
+    dimenticaChiave();
     disegna();
   }
 
@@ -95,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
         riga.quantita = valore;
+        dimenticaChiave();
         aggiornaAnteprima();
       });
 
@@ -108,6 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? riga.disponibilita
           : Math.max(riga.giacenza, 1);
         riga.quantita = Math.max(massimo, 1);
+        dimenticaChiave();
         disegna();
       });
 
@@ -118,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
       togli.setAttribute('aria-label', 'Togli ' + riga.codice + ' dal movimento');
       togli.addEventListener('click', () => {
         carrello = carrello.filter((r) => r.id !== riga.id);
+        dimenticaChiave();
         disegna();
       });
 
@@ -303,7 +321,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- conferma -------------------------------------------------------------
 
   async function conferma(forza) {
-    if (carrello.length === 0) return;
+    // Il pulsante viene disabilitato, ma il controllo esplicito copre anche
+    // un secondo clic arrivato prima che il browser aggiorni lo stato.
+    if (confermaInCorso || carrello.length === 0) return;
+    confermaInCorso = true;
+    if (!chiaveConferma) chiaveConferma = nuovaChiave();
 
     const corpo = new URLSearchParams({
       tipo_pagina: tipoPagina,
@@ -312,6 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
       riferimento: $('riferimento') ? $('riferimento').value : '',
       note: $('note') ? $('note').value : '',
       forzato: forza ? 'true' : 'false',
+      chiave: chiaveConferma,
     });
 
     $('btn-conferma').disabled = true;
@@ -325,6 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       $('esito-operazione').innerHTML = html;
       carrello = [];
+      chiaveConferma = null; // la prossima conferma e' un movimento nuovo
       disegna();
       $('esito-operazione').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (errore) {
@@ -338,6 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
           riferimento: $('riferimento') ? $('riferimento').value : '',
           note: $('note') ? $('note').value : '',
           forzato: 'false',
+          chiave: chiaveConferma,
         });
         const risposta = await fetch('/movimenti/conferma', {
           method: 'POST',
@@ -355,6 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
           '<div class="avviso avviso-errore">' + errore.message + '</div>';
       }
     } finally {
+      confermaInCorso = false;
       $('btn-conferma').disabled = false;
       $('btn-forza').disabled = false;
     }
@@ -417,6 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btn-svuota').addEventListener('click', () => {
     if (carrello.length && confirm('Togliere tutto quello che hai preparato?')) {
       carrello = [];
+      dimenticaChiave();
       disegna();
       $('esito-operazione').innerHTML = '';
     }

@@ -534,6 +534,16 @@ def storna(
         raise ErroreMovimento(f"Movimento {movimento_id} inesistente.")
     if originale.storna_di is not None:
         raise ErroreMovimento("Questo documento e' gia' uno storno.")
+    # Un documento si annulla una volta sola: un doppio clic o due operatori
+    # non devono riportare indietro le giacenze due volte.
+    gia_stornato = sessione.scalar(
+        select(Movimento.id).where(Movimento.storna_di == originale.id).limit(1)
+    )
+    if gia_stornato is not None:
+        raise ErroreMovimento(
+            f"Il movimento {movimento_id} e' gia' stato annullato dal documento "
+            f"{gia_stornato}."
+        )
     if originale.tipo is TipoMovimento.GIUSTIFICAZIONE:
         raise ErroreMovimento(
             "Una giustificazione non si storna: si rifa con il conteggio."
