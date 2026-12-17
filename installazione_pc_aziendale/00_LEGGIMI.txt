@@ -1,0 +1,56 @@
+INSTALLAZIONE PC AZIENDALE - FASI 1-4
+======================================
+
+Cosa contiene questa cartella
+-----------------------------
+01_prepara_windows.bat
+02_installa_programmi.bat
+03_installa_magazzino.bat
+04_certificati_e_firewall.bat
+
+Come si usa
+-----------
+1. Copia QUESTA cartella (solo questa) su una chiavetta USB o sul PC
+   aziendale, per esempio in C:\Temp\installazione_pc_aziendale.
+   Non copiare .venv, dati, certificati o .env dal PC di casa.
+2. Fai doppio clic sui file .bat nell'ordine 01 -> 02 -> 03 -> 04.
+   Ogni script chiedera' i privilegi di amministratore: scegli "Si".
+3. Il PC aziendale deve essere collegato a internet durante le fasi 2 e 3.
+4. Alla fine di ogni fase leggi il messaggio a schermo: se c'e' un ERRORE,
+   fermati e risolvilo prima di passare alla fase successiva.
+
+Cosa fa ogni fase
+-----------------
+01 - Disattiva sospensione, ibernazione e spegnimento schermo, prova a
+     impostare la rete come Privata e mostra IP e MAC del PC.
+     L'IP va poi fissato nel router (prenotazione DHCP) oppure in Windows
+     fuori dal range DHCP. Se cambi IP dopo la fase 4, rifai la fase 4.
+02 - Installa Git, Python 3.12 e mkcert con winget.
+03 - Scarica il software da GitHub in C:\SoftwareMagazzino, crea
+     l'ambiente Python, installa le dipendenze e crea il file .env
+     (chiede il nome azienda per le stampe). Il database vuoto verra'
+     creato al primo avvio del server.
+04 - Genera i certificati HTTPS sul PC aziendale con mkcert e apre la
+     porta 8443 nel firewall di Windows, profili privato e dominio.
+     A fine fase, copia il file:
+       C:\SoftwareMagazzino\magazzino\certificati\rootCA.pem
+     sul telefono e installalo come certificato CA.
+
+Dopo le fasi 1-4
+----------------
+- Avvia il server con doppio clic su:
+    C:\SoftwareMagazzino\magazzino\script\avvia_server.bat
+- Dal PC apri https://localhost:8443
+- Dal telefono, sulla stessa rete Wi-Fi, apri https://IP-DEL-PC:8443
+- Apri https://IP-DEL-PC:8443/diagnostica e imposta subito la password.
+- Configura avvio automatico e backup giornaliero: vedi
+  C:\SoftwareMagazzino\magazzino\deploy\ISTRUZIONI_PC_AZIENDALE.md,
+  sezioni 8 e 9.
+
+Note
+----
+- Il percorso di installazione predefinito e' C:\SoftwareMagazzino.
+  Per cambiarlo, imposta la variabile d'ambiente MAGAZZINO_ROOT prima
+  di lanciare gli script 03 e 04.
+- Rilanciare 03 o 04 e' sicuro: non cancella database, .env o certificati
+  esistenti. La fase 04 rigenera i certificati e ricrea la regola firewall.
