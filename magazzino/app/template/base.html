@@ -4,12 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block titolo %}{{ nome_app }}{% endblock %}</title>
+  <script>
+    // Tema scelto a mano su questo dispositivo: si applica prima del CSS
+    // per non far lampeggiare il tema sbagliato durante il caricamento.
+    try {
+      var temaSalvato = localStorage.getItem('partflow-tema');
+      if (temaSalvato === 'chiaro' || temaSalvato === 'scuro') {
+        document.documentElement.dataset.tema = temaSalvato;
+      }
+    } catch (errore) {}
+  </script>
   <link rel="stylesheet" href="/static/css/app.css?v={{ versione_static }}">
   <link rel="manifest" href="/static/manifest.webmanifest?v={{ versione_static }}">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
-  <meta name="apple-mobile-web-app-title" content="PartFlow">
+  <meta name="apple-mobile-web-app-title" content="{{ nome_app }}">
   {% if protocollo_https %}
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,6 +27,7 @@
   <script src="/static/js/htmx.min.js?v={{ versione_static }}" defer></script>
   <script src="/static/js/motion.js?v={{ versione_static }}" defer></script>
   <script src="/static/js/menu.js?v={{ versione_static }}" defer></script>
+  <script src="/static/js/tema.js?v={{ versione_static }}" defer></script>
 {% block scripti %}{% endblock %}
 </head>
 <body class="min-h-full antialiased">
@@ -40,6 +51,20 @@
       <span class="marchio-testo">
         <strong>{{ nome_app }}</strong>
       </span>
+      <button type="button" id="btn-tema" class="pulsante-tema" hidden
+              aria-label="Tema: automatico" title="Tema: automatico">
+        <svg class="icona-tema icona-tema-auto" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>
+        </svg>
+        <svg class="icona-tema icona-tema-chiaro" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+        </svg>
+        <svg class="icona-tema icona-tema-scuro" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/>
+        </svg>
+      </button>
     </div>
 
     {% set percorso = request.url.path %}

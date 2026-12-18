@@ -101,7 +101,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="chiaro"]) {
+    color-scheme: dark;
     --md-sys-color-primary: #a5b4fc;
     --md-sys-color-on-primary: #1e1b4b;
     --md-sys-color-primary-container: #312e81;
@@ -129,6 +130,43 @@
     --pericolo: var(--md-sys-color-error);
     --ok: #5eead4;
   }
+}
+
+/* Scelta manuale del tema scuro: stessi token del blocco automatico, ma
+   valgono anche quando il sistema e' fresco di tema chiaro. */
+:root[data-tema="scuro"] {
+  color-scheme: dark;
+  --md-sys-color-primary: #a5b4fc;
+  --md-sys-color-on-primary: #1e1b4b;
+  --md-sys-color-primary-container: #312e81;
+  --md-sys-color-on-primary-container: #e0e7ff;
+  --md-sys-color-secondary: #cbd5e1;
+  --md-sys-color-secondary-container: #334155;
+  --md-sys-color-tertiary: #5eead4;
+  --md-sys-color-tertiary-container: #134e4a;
+  --md-sys-color-error: #fca5a5;
+  --md-sys-color-error-container: #7f1d1d;
+  --md-sys-color-warning-container: #78350f;
+  --md-sys-color-on-warning-container: #fde68a;
+  --md-sys-color-surface: #0f172a;
+  --md-sys-color-surface-container: #1e293b;
+  --md-sys-color-surface-container-high: #334155;
+  --md-sys-color-on-surface: #f1f5f9;
+  --md-sys-color-on-surface-variant: #cbd5e1;
+  --md-sys-color-outline: #64748b;
+  --md-sys-color-outline-variant: #475569;
+  --inchiostro: var(--md-sys-color-on-surface);
+  --carta: var(--md-sys-color-surface);
+  --bordo: var(--md-sys-color-outline-variant);
+  --accento: var(--md-sys-color-primary);
+  --accento-scuro: #818cf8;
+  --pericolo: var(--md-sys-color-error);
+  --ok: #5eead4;
+}
+
+/* Scelta manuale del tema chiaro: blocca anche il tema scuro di sistema. */
+:root[data-tema="chiaro"] {
+  color-scheme: light;
 }
 
 /* Chi ha disattivato le animazioni non deve aspettare transizioni ne'
@@ -246,6 +284,48 @@
   .marchio-testo small {
     font-size: var(--md-sys-type-label-small-size);
     color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* Pulsante del tema accanto al nome: 48px, bersaglio da dito. */
+  .pulsante-tema {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: pointer;
+    transition: background-color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard),
+      color var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard);
+  }
+  .pulsante-tema:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+  }
+  .pulsante-tema:active {
+    transform: translateY(1px);
+    filter: brightness(0.92);
+  }
+  .pulsante-tema[hidden] {
+    display: none;
+  }
+  .pulsante-tema .icona-tema {
+    display: none;
+  }
+  .pulsante-tema .icona-tema-auto {
+    display: block;
+  }
+  :root[data-tema="chiaro"] .pulsante-tema .icona-tema-auto,
+  :root[data-tema="scuro"] .pulsante-tema .icona-tema-auto {
+    display: none;
+  }
+  :root[data-tema="chiaro"] .pulsante-tema .icona-tema-chiaro,
+  :root[data-tema="scuro"] .pulsante-tema .icona-tema-scuro {
+    display: block;
   }
 
   .navigazione-principale {

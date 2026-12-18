@@ -1,6 +1,6 @@
 {
-  "name": "PartFlow",
-  "short_name": "PartFlow",
+  "name": "DeltaG",
+  "short_name": "DeltaG",
   "description": "Magazzino ricambi e sotto assemblaggi",
   "start_url": "/oggetti",
   "scope": "/",

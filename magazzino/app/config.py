@@ -29,7 +29,7 @@ class Impostazioni(BaseSettings):
         extra="ignore",
     )
 
-    nome_app: str = "PartFlow"
+    nome_app: str = "DeltaG"
 
     # Rete: 0.0.0.0 rende il server raggiungibile dagli altri dispositivi.
     host: str = "0.0.0.0"
