@@ -8,9 +8,12 @@
 > (aggiornamenti). La procedura completa sta in
 > [`ISTRUZIONI_AGGIORNAMENTO.md`](ISTRUZIONI_AGGIORNAMENTO.md).
 > Le parti di questa guida su IP fisso, certificati, telefono,
-> avvio automatico e backup restano valide e invariate; le sezioni
-> che descrivono il download del codice dalla rete (sezioni 1, 3.1,
-> 3.2 e 13) sono **superate** e valgono solo come riferimento storico.
+> backup restano valide e invariate; l'avvio automatico (sezione 8)
+> viene configurato come attività all'accensione senza finestra sia dal
+> pacchetto (installazione/aggiornamento) sia dagli script storici di
+> installazione/aggiornamento da GitHub; le sezioni che descrivono il
+> download del codice dalla rete (sezioni 1, 3.1, 3.2 e 13) restano
+> valide solo se usi quel metodo storico.
 
 Guida completa, dalla copia dei file fino alla lettura dei codici a barre dal
 telefono. Segui le sezioni in ordine: sono ~30 minuti di lavoro una volta sola.
@@ -322,18 +325,30 @@ Questa è la verifica che conta.
 
 ## 8. Avvio automatico col PC
 
-Per non dover accendere il server ogni mattina a mano:
+L'installazione e ogni aggiornamento creano (o riparano) da soli
+l'attività pianificata **`Gestione Magazzino`**, sia con il pacchetto
+locale (`installa_magazzino.bat` / `aggiorna_magazzino.bat`) sia con
+gli script storici da GitHub (`installazione_pc_aziendale\03_installa_magazzino.bat`
+e `script\aggiorna.bat` / `aggiorna.ps1`):
 
-1. Win + R → scrivi `taskschd.msc`
-2. **Crea attività di base**
-3. Nome: `Gestione Magazzino`
-4. *Avvia il programma* → Programma/script:
-   `C:\percorso\dove\hai\magazzino\script\avvia_server.bat`
-5. *Avvia con*: **Al sistema di accesso** → Utente: il tuo
-6. *Esecuzione*: spunta **Esegui indipendentemente dall'utente** →
-   password dell'utente
-7. La finestra nera comparirà a ogni accesso. Per non disturbare, nella scheda
-   *Generale* seleziona **Esegui la sola se l'utente è connesso**.
+- parte **all'accensione** del PC, anche senza effettuare l'accesso;
+- gira come **`SYSTEM`** con `pythonw.exe -m app.server` nella cartella
+  dell'installazione;
+- **non mostra nessuna finestra nera** di `cmd.exe`.
+
+Non serve fare niente a mano. Per controllare o riparare l'avvio automatico
+(per esempio su un'installazione vecchia), doppio clic su
+`script\avvio_automatico.bat` e scegli *Sì* alla richiesta di privilegi;
+lo script ricrea l'attività con gli stessi criteri. Da PowerShell come
+amministratore vale anche:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\SoftwareMagazzino\magazzino\script\avvio_automatico.ps1
+```
+
+Se vuoi vedere i messaggi del server (diagnosi), avvialo a mano con
+`script\avvia_server.bat`: lì la finestra è voluta e mostra anche gli
+eventuali errori. Il collegamento sul Desktop resta su questo `.bat`.
 
 ---
 

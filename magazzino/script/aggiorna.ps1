@@ -43,19 +43,35 @@ Write-Host 'Va lanciato dalla cartella del pacchetto estratto (aggiorna_magazzin
 Write-Host ''
 
 $radicePacchetto = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-if (-not (Test-Path -LiteralPath (Join-Path $radicePacchetto 'manifest.json'))) {
-  Write-Host 'Questo script e'' nell''installazione, non in un pacchetto: non c''e'' niente da aggiornare qui.' -ForegroundColor Yellow
-  Write-Host 'Estrai lo zip del nuovo pacchetto e lancia aggiorna_magazzino.bat dalla sua radice.'
-  Write-Host 'Istruzioni: deploy\ISTRUZIONI_AGGIORNAMENTO.md'
-  Write-Host ''
-  exit 1
+if (Test-Path -LiteralPath (Join-Path $radicePacchetto 'manifest.json')) {
+  $target = Join-Path $PSScriptRoot 'aggiorna_pacchetto.ps1'
+  $argomenti = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $target)
+  if ($SenzaTest) { $argomenti += '-SenzaTest' }
+  if ($SenzaRiavvio) { $argomenti += '-SenzaRiavvio' }
+  if ($Forza) { $argomenti += '-Forza' }
+
+  & powershell.exe @argomenti
+  exit $LASTEXITCODE
 }
 
-$target = Join-Path $PSScriptRoot 'aggiorna_pacchetto.ps1'
-$argomenti = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $target)
-if ($SenzaTest) { $argomenti += '-SenzaTest' }
-if ($SenzaRiavvio) { $argomenti += '-SenzaRiavvio' }
-if ($Forza) { $argomenti += '-Forza' }
+# Installazione storica: copia del repository GitHub (cartella .git).
+# L'aggiornamento da GitHub configura anche l'avvio automatico all'accensione.
+$radiceApp = Split-Path -Parent $PSScriptRoot
+$radiceRepo = Split-Path -Parent $radiceApp
+$legacy = Join-Path $radiceRepo 'installazione_pc_aziendale\aggiorna_da_github.ps1'
+if (Test-Path -LiteralPath $legacy -PathType Leaf) {
+  Write-Host ''
+  Write-Host 'Metodo GitHub: eseguo l''aggiornamento dal repository.' -ForegroundColor Yellow
+  $argomenti = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $legacy)
+  if ($SenzaTest) { $argomenti += '-SenzaTest' }
+  if ($SenzaRiavvio) { $argomenti += '-SenzaRiavvio' }
+  & powershell.exe @argomenti
+  exit $LASTEXITCODE
+}
 
-& powershell.exe @argomenti
-exit $LASTEXITCODE
+Write-Host 'Questo script e'' nell''installazione, non in un pacchetto: non c''e'' niente da aggiornare qui.' -ForegroundColor Yellow
+Write-Host 'Estrai lo zip del nuovo pacchetto e lancia aggiorna_magazzino.bat dalla sua radice,'
+Write-Host 'oppure per un''installazione GitHub clona il repository completo (con installazione_pc_aziendale\).'
+Write-Host 'Istruzioni: deploy\ISTRUZIONI_AGGIORNAMENTO.md'
+Write-Host ''
+exit 1

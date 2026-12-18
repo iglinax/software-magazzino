@@ -65,6 +65,7 @@ Per il PC aziendale, le istruzioni passo passo sono in
 | `script\apri_porta.bat` | Apre la porta 8443 nel firewall |
 | `script\backup.bat` | Copia di sicurezza del database |
 | `script\ripristina.bat` | Mostra i backup / ripristina |
+| `script\avvio_automatico.bat` | Crea/ripara l'avvio automatico all'accensione (senza finestra) |
 | `script\crea_pacchetto.ps1` | Costruisce il pacchetto zip offline per il PC aziendale (solo PC di sviluppo) |
 | `script\installa_pacchetto.bat` | Prima installazione dal pacchetto estratto |
 | `script\aggiorna_pacchetto.bat` | Aggiornamento da pacchetto (backup, snapshot, rollback) |

@@ -18,7 +18,9 @@
     6. reinstalla le dipendenze dalle wheel del pacchetto;
     7. allinea lo schema del database (script\migra_schema.py);
     8. esegue i test automatici (smoke test);
-    9. riavvia il server.
+    9. configura/ripara l'avvio automatico all'accensione del PC, senza
+       finestra (attivita' pianificata con pythonw.exe);
+    10. riavvia il server (senza finestra).
 
   Se un passaggio dopo la copia fallisce, lo script ripristina
   codice e database precedenti, riavvia la versione vecchia e
@@ -131,9 +133,16 @@ function Ferma-Server {
 
 function Avvia-Server {
   if ($SenzaRiavvio) { return }
-  Start-Process -FilePath (Join-Path $Destinazione 'script\avvia_server.bat') -WorkingDirectory $Destinazione
-  Start-Sleep -Seconds 3
-  Write-Ok 'Server riavviato.'
+  $pythonw = Join-Path $Destinazione '.venv\Scripts\pythonw.exe'
+  if (Test-Path -LiteralPath $pythonw -PathType Leaf) {
+    Start-Process -FilePath $pythonw -ArgumentList @('-m', 'app.server') -WorkingDirectory $Destinazione -WindowStyle Hidden
+    Start-Sleep -Seconds 3
+    Write-Ok 'Server riavviato (senza finestra).'
+  } else {
+    Start-Process -FilePath (Join-Path $Destinazione 'script\avvia_server.bat') -WorkingDirectory $Destinazione
+    Start-Sleep -Seconds 3
+    Write-Ok 'Server riavviato.'
+  }
 }
 
 $script:Snapshot = $null
@@ -337,7 +346,19 @@ if (-not $SenzaTest) {
   Write-Ok 'Test superati.'
 }
 
-# --- 8. riavvio ---------------------------------------------------------------------------------
+# --- 8. avvio automatico all'accensione -------------------------------------------
+
+Write-Passo 'Avvio automatico all''accensione (senza finestra)'
+$scriptAvvio = Join-Path $Destinazione 'script\avvio_automatico.ps1'
+if (Test-Path -LiteralPath $scriptAvvio -PathType Leaf) {
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scriptAvvio -Destinazione $Destinazione
+  if ($LASTEXITCODE -eq 0) { Write-Ok 'Avvio automatico all''accensione configurato (senza finestra).' }
+  else { Write-Problema 'avvio automatico non aggiornato: rilancia da amministratore script\avvio_automatico.bat.' }
+} else {
+  Write-Problema 'script\avvio_automatico.ps1 assente: avvio automatico non aggiornato (reinstalla il pacchetto).'
+}
+
+# --- 9. riavvio -----------------------------------------------------------------------------------
 
 Avvia-Server
 

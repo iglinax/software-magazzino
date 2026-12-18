@@ -137,8 +137,38 @@ def test_gli_script_di_installazione_esistono_nel_progetto():
         "aggiorna_pacchetto.bat",
         "verifica_pacchetto.ps1",
         "pacchetto.py",
+        "avvio_automatico.ps1",
+        "avvio_automatico.bat",
     ):
         assert (RADICE / "script" / nome).is_file(), nome
+
+
+def test_avvio_automatico_configurato_da_tutte_le_vie():
+    """Installazione/aggiornamento da pacchetto e da script GitHub creano il task."""
+    radice_repo = RADICE.parent
+    for rel in (
+        "magazzino/script/installa_pacchetto.ps1",
+        "magazzino/script/aggiorna_pacchetto.ps1",
+        "installazione_pc_aziendale/03_installa_magazzino.bat",
+        "installazione_pc_aziendale/aggiorna_da_github.ps1",
+    ):
+        testo = (radice_repo / rel).read_text(encoding="utf-8", errors="replace")
+        assert "avvio_automatico" in testo, rel
+
+    aggiorna = (
+        radice_repo / "magazzino" / "script" / "aggiorna.ps1"
+    ).read_text(encoding="utf-8", errors="replace")
+    assert "aggiorna_da_github.ps1" in aggiorna
+    assert "aggiorna_pacchetto.ps1" in aggiorna
+
+    configurazione = (
+        radice_repo / "magazzino" / "script" / "avvio_automatico.ps1"
+    ).read_text(encoding="utf-8", errors="replace")
+    assert "New-ScheduledTaskTrigger -AtStartup" in configurazione
+    assert "pythonw.exe" in configurazione
+    assert "-UserId 'SYSTEM'" in configurazione
+    assert "-Argument '-m app.server'" in configurazione
+    assert "onlogon" not in configurazione.lower()
 
 
 # --- 3. hash del manifest -----------------------------------------------------

@@ -1,14 +1,20 @@
 INSTALLAZIONE PC AZIENDALE - FASI 1-4
 ======================================
 
-*** SUPERATO ***
-Questi script scaricavano il software dalla rete e non vanno piu'
-usati in produzione. Il metodo attuale e' il pacchetto locale:
-vedi magazzino\deploy\ISTRUZIONI_AGGIORNAMENTO.md (installa con
-installa_magazzino.bat, aggiorna con aggiorna_magazzino.bat dalla
-radice del pacchetto estratto). Questa cartella resta solo come
-riferimento storico delle fasi di preparazione Windows
-(01 resta utile per sospensione/IP).
+*** SUPERATO (metodo attuale: pacchetto locale) ***
+Questi script scaricavano il software dalla rete. Il metodo attuale e' il
+pacchetto locale: vedi magazzino\deploy\ISTRUZIONI_AGGIORNAMENTO.md
+(installa con installa_magazzino.bat, aggiorna con aggiorna_magazzino.bat
+dalla radice del pacchetto estratto).
+
+Se usi ancora il metodo storico da GitHub (repository accessibile):
+- 03_installa_magazzino.bat crea anche l'avvio automatico all'accensione
+  senza finestra (attivita' pianificata "Gestione Magazzino", SYSTEM,
+  pythonw.exe);
+- per aggiornare usa magazzino\script\aggiorna.bat: scarica con git pull
+  e ripara lo stesso avvio automatico.
+La cartella resta come riferimento storico delle fasi di preparazione
+Windows (01 resta utile per sospensione/IP).
 
 
 Cosa contiene questa cartella
@@ -48,12 +54,14 @@ Cosa fa ogni fase
 
 Dopo le fasi 1-4
 ----------------
-- Avvia il server con doppio clic su:
+- Dopo la fase 3 l'avvio automatico all'accensione e' gia' configurato
+  (attivita' pianificata "Gestione Magazzino", senza finestra).
+- Avvia subito il server con doppio clic su (oppure riavvia il PC):
     C:\SoftwareMagazzino\magazzino\script\avvia_server.bat
 - Dal PC apri https://localhost:8443
 - Dal telefono, sulla stessa rete Wi-Fi, apri https://IP-DEL-PC:8443
 - Apri https://IP-DEL-PC:8443/diagnostica e imposta subito la password.
-- Configura avvio automatico e backup giornaliero: vedi
+- Configura il backup giornaliero: vedi
   C:\SoftwareMagazzino\magazzino\deploy\ISTRUZIONI_PC_AZIENDALE.md,
   sezioni 8 e 9.
 

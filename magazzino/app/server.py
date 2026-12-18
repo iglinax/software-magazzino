@@ -10,6 +10,7 @@ In sviluppo:
 
 from __future__ import annotations
 
+import os
 import socket
 import sys
 from pathlib import Path
@@ -74,7 +75,22 @@ def messaggio_avvio() -> str:
 """
 
 
+def _assicura_flussi_output() -> None:
+    """Con pythonw.exe (avvio senza finestra) stdout e stderr sono None.
+
+    Uvicorn in quel caso va in errore gia' durante la configurazione del
+    logging (`sys.stdout.isatty()`). Li mandiamo a os.devnull: il server
+    parte nascosto senza perdere altro, e con python.exe normale non cambia
+    nulla perche' i flussi esistono gia'.
+    """
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8", errors="replace")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w", encoding="utf-8", errors="replace")
+
+
 def main() -> int:
+    _assicura_flussi_output()
     crea_tutte_le_tabelle()
 
     certificato, chiave = _protocollo()

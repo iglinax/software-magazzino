@@ -124,6 +124,19 @@ if errorlevel 1 (
 
 :env_pronto
 echo.
+echo Configuro l'avvio automatico all'accensione del PC (senza finestra)...
+if exist "%APP%\script\avvio_automatico.ps1" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%APP%\script\avvio_automatico.ps1" -Destinazione "%APP%"
+  if errorlevel 1 (
+    echo ATTENZIONE: avvio automatico non configurato.
+    echo Rilancia da amministratore: "%APP%\script\avvio_automatico.bat"
+  ) else (
+    echo OK: avvio automatico all'accensione configurato ^(attivita' Gestione Magazzino^).
+  )
+) else (
+  echo ATTENZIONE: manca script\avvio_automatico.ps1: avvio automatico non configurato.
+)
+echo.
 echo OK: installazione del software completata.
 echo   Progetto: %APP%
 echo   Database: verra' creato vuoto al primo avvio in %APP%\dati\magazzino.db

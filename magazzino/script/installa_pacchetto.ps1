@@ -17,7 +17,8 @@
     5. mette mkcert in strumenti\ (se e' nel pacchetto);
     6. crea .env da .env.example (se manca) e chiede il nome azienda;
     7. genera i certificati HTTPS sul posto e apre la porta 8443;
-    8. crea scorciatoie e avvio automatico all'accesso;
+    8. crea le scorciatoie e l'avvio automatico all'accensione del PC,
+       senza finestra (attivita' pianificata con pythonw.exe);
     9. allinea/crea il database e avvia il server.
 
   I file locali (dati\, certificati\, .env, backup\) non vengono mai
@@ -368,9 +369,10 @@ if (-not $SenzaCollegamenti) {
   Write-Passo 'Collegamenti e avvio automatico'
   try {
     $avvio = Join-Path $Destinazione 'script\avvia_server.bat'
-    & schtasks.exe /create /tn "Gestione Magazzino" /tr "`"$avvio`"" /sc onlogon /f | Out-Null
-    if ($LASTEXITCODE -eq 0) { Write-Ok 'Avvio automatico all''accesso configurato.' }
-    else { Write-Problema 'avvio automatico non creato: vedi deploy\ISTRUZIONI_PC_AZIENDALE.md sezione 8.' }
+    $scriptAvvio = Join-Path $Destinazione 'script\avvio_automatico.ps1'
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $scriptAvvio -Destinazione $Destinazione
+    if ($LASTEXITCODE -eq 0) { Write-Ok 'Avvio automatico all''accensione configurato (senza finestra).' }
+    else { Write-Problema 'avvio automatico non creato: rilancia da amministratore script\avvio_automatico.bat oppure vedi deploy\ISTRUZIONI_PC_AZIENDALE.md sezione 8.' }
     $shell = New-Object -ComObject WScript.Shell
     $desktop = [Environment]::GetFolderPath('Desktop')
     $collegamento = $shell.CreateShortcut((Join-Path $desktop 'Gestione Magazzino.lnk'))
@@ -396,7 +398,12 @@ if ((Invoke-Comando $comando -NascondiOutput) -eq 0) {
 
 if (-not $SenzaAvvio) {
   Write-Passo 'Avvio del server'
-  Start-Process -FilePath (Join-Path $Destinazione 'script\avvia_server.bat') -WorkingDirectory $Destinazione
+  $pythonw = Join-Path $Destinazione '.venv\Scripts\pythonw.exe'
+  if (Test-Path -LiteralPath $pythonw -PathType Leaf) {
+    Start-Process -FilePath $pythonw -ArgumentList @('-m', 'app.server') -WorkingDirectory $Destinazione -WindowStyle Hidden
+  } else {
+    Start-Process -FilePath (Join-Path $Destinazione 'script\avvia_server.bat') -WorkingDirectory $Destinazione
+  }
   Start-Sleep -Seconds 3
 }
 

@@ -104,8 +104,11 @@ Lo script, in ordine:
 5. copia `mkcert.exe` in `strumenti\`;
 6. crea `.env` da `.env.example` e chiede il nome azienda;
 7. genera i certificati HTTPS sul posto e apre la porta 8443;
-8. crea collegamento sul Desktop e avvio automatico all'accesso;
-9. crea il database vuoto e avvia il server.
+8. crea il collegamento sul Desktop e l'**avvio automatico
+   all'accensione del PC, senza finestra**: attività pianificata
+   `Gestione Magazzino` (utente `SYSTEM`, `pythonw.exe`, parte anche
+   senza login);
+9. crea il database vuoto e avvia il server (senza finestra).
 
 Poi: installa `certificati\rootCA.pem` sul telefono come certificato
 CA (vedi `ISTRUZIONI_PC_AZIENDALE.md` sezione 6) e apri
@@ -133,7 +136,11 @@ nuovo estratto. Lo script:
 6. allinea lo schema del database (`migra_schema.py`, non tocca
    le righe esistenti);
 7. esegue i test automatici (smoke test);
-8. riavvia il server.
+8. configura/ripara l'avvio automatico all'accensione del PC, senza
+   finestra (attività pianificata `Gestione Magazzino`: `SYSTEM`,
+   `pythonw.exe`, anche senza login; vale anche per installazioni
+   precedenti che avevano l'avvio all'accesso con la finestra);
+9. riavvia il server senza finestra.
 
 Se un passaggio fallisce dopo la copia, lo script **ripristina
 codice e database precedenti**, riavvia la versione vecchia e
@@ -141,8 +148,11 @@ spiega il motivo. Lo snapshot resta in `backup\` per eventuali
 ripristini manuali.
 
 I nomi consueti `script\aggiorna.bat` / `script\aggiorna.ps1`
-restano ma rimandano a questo metodo: sono superati, non scaricano
-più niente dalla rete.
+restano per abitudini: dentro un pacchetto rimandano a questo metodo;
+in un'installazione storica copia del repository GitHub eseguono
+l'aggiornamento con `git pull` e configurano l'avvio automatico
+all'accensione (`installazione_pc_aziendale\aggiorna_da_github.ps1`).
+Il metodo storico richiede accesso al repository su GitHub.
 
 ### Adozione di una vecchia installazione (clone Git)
 
@@ -195,6 +205,7 @@ Nel pacchetto non entrano mai: `.git`, `.venv`, `.env`, `dati\`,
 | Dipendenze: ha usato Internet | Succede solo se le wheel non sono bastate (Python diverso dalla 3.12). Non è un problema, ma controlla che il server sia quello giusto. |
 | Certificati non generati | mkcert deve esserci nel PATH o in `strumenti\`. Rifai i certificati con `script\prepara_certificati.bat` come amministratore (vedi guida PC aziendale, sezione 4). |
 | Telefono non si collega dopo aggiornamento | I certificati non si rigenerano da soli: se l'IP è cambiato rifali (sezione 4 della guida PC aziendale). |
+| L'avvio automatico non parte al riavvio | Apri PowerShell come amministratore e lancia `magazzino\script\avvio_automatico.bat` (oppure `powershell -File .\magazzino\script\avvio_automatico.ps1`): ricrea l'attività `Gestione Magazzino`. |
 
 ---
 
