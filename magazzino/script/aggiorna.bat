@@ -1,8 +1,8 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem Aggiorna il software alla versione piu' recente da GitHub.
-rem Da usare sul PC server. Doppio clic, oppure:
-rem     script\aggiorna.bat
+rem SUPERATO: rimanda all'aggiornamento da pacchetto locale.
+rem Lancia aggiorna_magazzino.bat dalla radice del pacchetto estratto.
+rem Questo nome resta solo per abitudini e operazioni pianificate esistenti.
 rem ---------------------------------------------------------------------------
 setlocal
 cd /d "%~dp0.."

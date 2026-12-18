@@ -1,5 +1,17 @@
 # Istruzioni per portare il software sul PC aziendale
 
+> **Aggiornamento metodo (pacchetto locale).** Installazione e
+> aggiornamenti sul PC aziendale avvengono con un **pacchetto zip**
+> autosufficiente (codice + dipendenze + Python + mkcert), senza
+> GitHub e senza strumenti preinstallati: doppio clic su
+> `installa_magazzino.bat` (prima volta) o `aggiorna_magazzino.bat`
+> (aggiornamenti). La procedura completa sta in
+> [`ISTRUZIONI_AGGIORNAMENTO.md`](ISTRUZIONI_AGGIORNAMENTO.md).
+> Le parti di questa guida su IP fisso, certificati, telefono,
+> avvio automatico e backup restano valide e invariate; le sezioni
+> che descrivono il download del codice dalla rete (sezioni 1, 3.1,
+> 3.2 e 13) sono **superate** e valgono solo come riferimento storico.
+
 Guida completa, dalla copia dei file fino alla lettura dei codici a barre dal
 telefono. Segui le sezioni in ordine: sono ~30 minuti di lavoro una volta sola.
 
@@ -10,9 +22,9 @@ telefono. Segui le sezioni in ordine: sono ~30 minuti di lavoro una volta sola.
 | | |
 |---|---|
 | **Cosa serve** | Un PC Windows che resta acceso, con IP fisso sulla rete |
-| **Cosa si installa** | Python 3.11+, Git, `mkcert`. Le dipendenze del progetto si installano con un comando |
+| **Cosa si installa** | Tutto dal pacchetto: codice, Python 3.12, dipendenze (wheelhouse) e `mkcert`. Niente da scaricare a mano |
 | **Serve Node.js?** | No. Node serve solo in sviluppo, per ricompilare il CSS. Sul PC server non si installa |
-| **Serve un account GitHub?** | No per installare e ricevere gli aggiornamenti: il repository è pubblico. Serve un accesso di scrittura solo a chi pubblica nuove versioni (`git push`) o contribuisce (vedi sezione 13) |
+| **Serve un account GitHub?** | No, mai: il PC aziendale non usa GitHub (il repository è privato; il pacchetto arriva via chiavetta o cartella di rete, vedi `ISTRUZIONI_AGGIORNAMENTO.md`) |
 | **Costo** | Zero. Nessun abbonamento, nessun servizio esterno |
 | **Dove finiscono i dati** | Solo in `dati\magazzino.db` sul PC server. Nessun passaggio in rete |
 
@@ -443,7 +455,17 @@ foglio di prelievo stampato.
 
 ---
 
-## 13. Installare da GitHub e aggiornare il software
+## 13. Aggiornare il software (pacchetto locale) — sezione sostituita
+
+> **Questa sezione descrive il metodo attuale.** Il testo storico
+> che seguiva (download da GitHub con `git pull`) è superato:
+> il repository è privato e il PC aziendale non accede a GitHub.
+> Per costruire, trasportare e applicare un aggiornamento segui
+> [`ISTRUZIONI_AGGIORNAMENTO.md`](ISTRUZIONI_AGGIORNAMENTO.md):
+> in sintesi, sul PC di casa `script\crea_pacchetto.ps1`, poi sul
+> PC aziendale doppio clic su `aggiorna_magazzino.bat` dalla
+> radice del pacchetto estratto. I nomi `script\aggiorna.bat` /
+> `aggiorna.ps1` rimandano già a questo metodo.
 
 Il software si aggiorna da GitHub. Sul PC server, quando vuoi portare la
 versione piu' recente:

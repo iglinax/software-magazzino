@@ -65,6 +65,10 @@ Per il PC aziendale, le istruzioni passo passo sono in
 | `script\apri_porta.bat` | Apre la porta 8443 nel firewall |
 | `script\backup.bat` | Copia di sicurezza del database |
 | `script\ripristina.bat` | Mostra i backup / ripristina |
+| `script\crea_pacchetto.ps1` | Costruisce il pacchetto zip offline per il PC aziendale (solo PC di sviluppo) |
+| `script\installa_pacchetto.bat` | Prima installazione dal pacchetto estratto |
+| `script\aggiorna_pacchetto.bat` | Aggiornamento da pacchetto (backup, snapshot, rollback) |
+| `script\verifica_pacchetto.ps1` | Controlla integrità e contenuto di un pacchetto |
 | `script\carica_esempio.py` | Crea un esempio di anagrafiche con distinte e stock |
 | `.venv\Scripts\python -m pytest` | Esegue i test |
 | `.venv\Scripts\python script\servizio_verifica.py` | Avvia il server da solo, lo verifica e lo chiude |
@@ -137,8 +141,8 @@ npm run css:watch                # ricompila a ogni modifica
 
 ### Versioni e aggiornamenti
 
-Il codice vive in un repository GitHub pubblico. Sul PC di sviluppo si
-pubblica cosi' (il `git push` richiede l'accesso di scrittura su GitHub):
+Il codice vive in un repository GitHub **privato**, usato solo dal PC
+di sviluppo (commit, push, cronologia):
 
 ```bash
 git add -A
@@ -146,14 +150,15 @@ git commit -m "descrizione breve della modifica"
 git push origin master
 ```
 
-Sul PC server l'aggiornamento e' automatico: `script\aggiorna.bat` scarica
-la nuova versione, reinstalla le dipendenze, allinea il database al codice
-nuovo, esegue i test e riavvia il server. I dati del magazzino non
-vengono toccati (il database sta in `dati\`, che non e' dentro il
-controllo versione) e una copia di sicurezza viene fatta prima.
-Per un PC server di sola installazione **non serve un account GitHub**:
-il repository è pubblico, `git clone` e `git pull` funzionano senza
-credenziali.
+Il PC aziendale **non usa GitHub**: riceve un pacchetto zip
+autosufficiente costruito sul PC di sviluppo (codice dal commit,
+wheelhouse, Python 3.12, mkcert), portato via chiavetta o cartella
+di rete. Azienda: doppio clic su `installa_magazzino.bat` (prima
+volta) o `aggiorna_magazzino.bat` (aggiornamenti, con backup,
+snapshot e rollback automatico). Procedura completa, costruzione
+e controllo hash: [`deploy/ISTRUZIONI_AGGIORNAMENTO.md`](deploy/ISTRUZIONI_AGGIORNAMENTO.md).
+I dati del magazzino non vengono mai toccati dagli aggiornamenti:
+`.env`, `dati\`, `certificati\` e `backup\` restano sul PC server.
 
 ### Accenti nel testo italiano
 

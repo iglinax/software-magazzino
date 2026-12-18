@@ -19,3 +19,10 @@ node_modules/
 
 # Test temporanei
 .pytest_cache/
+
+# Strumenti copiati dall'installer del pacchetto (mkcert locale)
+strumenti/
+
+# VERSION e pacchetti si generano con script\crea_pacchetto.ps1
+VERSION
+*.zip

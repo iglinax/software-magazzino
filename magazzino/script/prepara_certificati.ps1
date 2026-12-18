@@ -48,7 +48,7 @@ function Invoke-Mkcert {
   $precedente = $ErrorActionPreference
   $ErrorActionPreference = 'SilentlyContinue'
   try {
-    $output = & mkcert @Argomenti 2>&1
+    $output = & $script:MkcertExe @Argomenti 2>&1
     $codice = $LASTEXITCODE
   } finally {
     $ErrorActionPreference = $precedente
@@ -67,12 +67,22 @@ function Invoke-Mkcert {
 
 # --- mkcert -----------------------------------------------------------------
 
-$mrcert = Get-Command mkcert -ErrorAction SilentlyContinue
+# mkcert si cerca in ordine: copia in strumenti\ (installazione da
+# pacchetto), poi PATH di sistema.
+$script:MkcertExe = $null
+$mkcertLocale = Join-Path $root 'strumenti\mkcert.exe'
+if (Test-Path -LiteralPath $mkcertLocale) {
+  $script:MkcertExe = $mkcertLocale
+} else {
+  $mkcertPath = Get-Command mkcert -ErrorAction SilentlyContinue
+  if ($mkcertPath) { $script:MkcertExe = $mkcertPath.Source }
+}
 
-if (-not $mrcert) {
+if (-not $script:MkcertExe) {
   Write-Passo 'mkcert non trovato: installazione'
   Write-Host '  Scarica mkcert per Windows: https://github.com/FiloSottile/mkcert/releases'
-  Write-Host '  Estrai il file e metti mkcert.exe in una cartella del PATH.'
+  Write-Host '  Estrai il file e metti mkcert.exe in una cartella del PATH,'
+  Write-Host '  oppure nella cartella strumenti\ di questo programma.'
   exit 1
 }
 
@@ -133,7 +143,7 @@ if (-not (Test-Path $certificato) -or -not (Test-Path $chiave)) {
 }
 
 # Il file da installare sul telefono
-$cartellaCA = & mkcert -CAROOT
+$cartellaCA = & $script:MkcertExe -CAROOT
 if (-not $cartellaCA) { throw 'Impossibile trovare la CA di mkcert.' }
 Copy-Item (Join-Path $cartellaCA 'rootCA.pem') $fileCA -Force
 

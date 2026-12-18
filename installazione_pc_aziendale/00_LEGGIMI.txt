@@ -1,6 +1,16 @@
 INSTALLAZIONE PC AZIENDALE - FASI 1-4
 ======================================
 
+*** SUPERATO ***
+Questi script scaricavano il software dalla rete e non vanno piu'
+usati in produzione. Il metodo attuale e' il pacchetto locale:
+vedi magazzino\deploy\ISTRUZIONI_AGGIORNAMENTO.md (installa con
+installa_magazzino.bat, aggiorna con aggiorna_magazzino.bat dalla
+radice del pacchetto estratto). Questa cartella resta solo come
+riferimento storico delle fasi di preparazione Windows
+(01 resta utile per sospensione/IP).
+
+
 Cosa contiene questa cartella
 -----------------------------
 01_prepara_windows.bat

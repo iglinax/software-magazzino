@@ -7,10 +7,17 @@ complicano il debug di un comportamento che sembra solo.
 
 from __future__ import annotations
 
+import mimetypes
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.config import BASE_DIR, impostazioni
+
+# Su alcune versioni di Python (es. 3.12 su Windows) il registro dei
+# tipi MIME non conosce i font woff2 e StaticFiles li servirebbe come
+# application/octet-stream: lo dichiariamo noi, uguale ovunque.
+mimetypes.add_type("font/woff2", ".woff2")
 from app.routes import api, diagnostica, macchine, movimenti, oggetti, report
 
 app = FastAPI(title=impostazioni.nome_app, docs_url=None, redoc_url=None)
